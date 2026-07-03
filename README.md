@@ -59,27 +59,6 @@ Managing a tuition hub involves keeping track of many students, their attendance
    npm run dev
    ```
 
-## Database Schema
-
-To set up your Supabase database, run the following SQL in the Supabase SQL Editor:
-
-```sql
-create table public.attendance (
-  id uuid not null default gen_random_uuid (),
-  user_id text not null,
-  student_id uuid null,
-  date date not null,
-  status text not null,
-  shift text null default 'Morning'::text,
-  created_at timestamp with time zone null default now(),
-  constraint attendance_pkey primary key (id),
-  constraint attendance_student_id_date_shift_key unique (student_id, date, shift),
-  constraint attendance_student_id_fkey foreign KEY (student_id) references students (id) on delete CASCADE
-);
-
-create unique INDEX IF not exists attendance_unique_identity on public.attendance using btree (student_id, date, shift);
-```
-
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
