@@ -135,7 +135,6 @@ create table if not exists public.users (
   full_name text,
   email text,
   phone_number text,
-  telegram_chat_id text,
   updated_at timestamp with time zone default now(),
   created_at timestamp with time zone default now()
 );
@@ -165,6 +164,51 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+```
+
+### User Telegram Table (Separate Chat ID Storage)
+```sql
+-- 1. Create user_telegram table
+create table if not exists public.user_telegram (
+  user_id uuid references auth.users(id) on delete cascade not null primary key,
+  telegram_chat_id bigint not null unique,
+  created_at timestamp with time zone default now(),
+  updated_at timestamp with time zone default now()
+);
+
+-- 2. Enable RLS
+alter table public.user_telegram enable row level security;
+
+-- 3. Setup Policies
+create policy "Users can view own telegram data" on public.user_telegram
+  for select using (auth.uid() = user_id);
+
+create policy "Users can insert own telegram data" on public.user_telegram
+  for insert with check (auth.uid() = user_id);
+
+create policy "Users can update own telegram data" on public.user_telegram
+  for update using (auth.uid() = user_id);
+
+create policy "Users can delete own telegram data" on public.user_telegram
+  for delete using (auth.uid() = user_id);
+```
+
+### Migration SQL
+```sql
+-- 1. Migrate existing telegram_chat_id data from users to user_telegram
+insert into public.user_telegram (user_id, telegram_chat_id, created_at, updated_at)
+select 
+  id as user_id, 
+  telegram_chat_id::bigint, 
+  created_at, 
+  updated_at 
+from public.users 
+where telegram_chat_id is not null and telegram_chat_id <> ''
+on conflict (user_id) do update 
+set telegram_chat_id = excluded.telegram_chat_id, updated_at = now();
+
+-- 2. Drop telegram_chat_id column from public.users
+alter table public.users drop column if exists telegram_chat_id;
 ```
 
 ### Routines Table

@@ -21,14 +21,16 @@ export const useUser = () => {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("users")
-        .select("*")
-        .eq("id", user.id)
-        .single();
+      const [userRes, telegramRes] = await Promise.all([
+        supabase.from("users").select("*").eq("id", user.id).single(),
+        supabase.from("user_telegram").select("telegram_chat_id").eq("user_id", user.id).maybeSingle()
+      ]);
 
-      if (data) {
-        setUserProfile(data);
+      if (userRes.data) {
+        setUserProfile({
+          ...userRes.data,
+          telegram_chat_id: telegramRes.data?.telegram_chat_id ? telegramRes.data.telegram_chat_id.toString() : null
+        });
       }
       setLoading(false);
     };

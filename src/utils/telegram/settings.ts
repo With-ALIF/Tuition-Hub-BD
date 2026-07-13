@@ -9,7 +9,7 @@ export interface TutorSettings {
 export const TELEGRAM_BOT_TOKEN = "8777653894:AAGudHzCgGPhz3X6cpkY2QLv7zDoG9uDcDY";
 
 /**
- * Fetch tutor Specific Telegram Settings from Supabase users table
+ * Fetch tutor Specific Telegram Settings from Supabase user_telegram table
  */
 export const getTutorSettings = async (): Promise<TutorSettings | null> => {
   const { data: { user } } = await supabase.auth.getUser();
@@ -17,19 +17,19 @@ export const getTutorSettings = async (): Promise<TutorSettings | null> => {
   
   try {
     const { data, error } = await supabase
-      .from("users")
-      .select("id, telegram_chat_id")
-      .eq("id", user.id)
-      .single();
+      .from("user_telegram")
+      .select("user_id, telegram_chat_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-    if (error || !data) return null;
+    if (error) return null;
 
     return {
-      id: data.id,
-      telegram_chat_id: data.telegram_chat_id || ""
+      id: user.id,
+      telegram_chat_id: data?.telegram_chat_id ? data.telegram_chat_id.toString() : ""
     } as TutorSettings;
   } catch (error) {
-    console.warn("Error getting tutor settings from users table:", error);
+    console.warn("Error getting tutor settings from user_telegram table:", error);
     return null;
   }
 };
@@ -39,16 +39,26 @@ export const saveTutorSettings = async (telegramChatId: string): Promise<void> =
   if (!user) throw new Error("Not authenticated");
 
   const chatId = telegramChatId.trim();
+  const chatIdParsed = parseInt(chatId, 10);
+  if (isNaN(chatIdParsed)) {
+    throw new Error("Telegram Chat ID must be a valid number.");
+  }
 
   try {
     const { error } = await supabase
-      .from("users")
-      .update({ telegram_chat_id: chatId })
-      .eq("id", user.id);
+      .from("user_telegram")
+      .upsert({
+        user_id: user.id,
+        telegram_chat_id: chatIdParsed,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: "user_id"
+      });
 
     if (error) throw error;
   } catch (error: any) {
-    console.error("Save failure in users table:", error);
+    console.error("Save failure in user_telegram table:", error);
     throw new Error(`Failed to save settings: ${error.message || "Database error"}`);
   }
 };
+
