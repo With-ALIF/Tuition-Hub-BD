@@ -223,8 +223,11 @@ create table public.routines (
   subject text null,
   created_at timestamp with time zone null default now(),
   updated_at timestamp with time zone null default now(),
-  constraint routines_pkey primary key (id)
-);
+  student_id uuid null,
+  constraint routines_pkey primary key (id),
+  constraint routines_student_id_fkey foreign KEY (student_id) references students (id) on delete CASCADE,
+  constraint routines_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
+) TABLESPACE pg_default;
 
 -- Enable RLS
 alter table public.routines enable row level security;
@@ -232,6 +235,45 @@ alter table public.routines enable row level security;
 -- Policy
 create policy "Users can manage their own routines" on public.routines
 for all using (auth.uid() = user_id);
+```
+
+### Wallets Table
+```sql
+create table public.wallets (
+  id uuid not null default gen_random_uuid (),
+  user_id uuid not null,
+  provider_id uuid null,
+  name text not null,
+  account_name text null,
+  type text not null default 'other'::text,
+  icon text not null default 'wallet'::text,
+  color text not null default '#475569'::text,
+  opening_balance numeric(12, 2) not null default 0,
+  current_balance numeric(12, 2) not null default 0,
+  is_default boolean not null default false,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  constraint wallets_pkey primary key (id),
+  constraint wallets_provider_id_fkey foreign KEY (provider_id) references payment_providers (id),
+  constraint wallets_user_id_fkey foreign KEY (user_id) references users (id) on delete CASCADE
+) TABLESPACE pg_default;
+
+create index IF not exists idx_wallets_user on public.wallets using btree (user_id) TABLESPACE pg_default; 
+
+-- Enable RLS
+alter table public.wallets enable row level security;
+
+-- Policy
+create policy "Users can manage their own wallets" on public.wallets
+for all using (auth.uid() = user_id);
+```
+
+### Fees (Tuition Fees) Wallet Relationship
+```sql
+-- Link fees table to wallets table
+ALTER TABLE public.fees 
+ADD COLUMN wallet_id uuid NULL,
+ADD CONSTRAINT fk_fees_wallet FOREIGN KEY (wallet_id) REFERENCES public.wallets(id) ON DELETE SET NULL;
 ```
 
 ---

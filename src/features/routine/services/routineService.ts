@@ -46,7 +46,8 @@ export const routineService = {
         day: normalizedDay,
         startTime: r.start_time || r.starttime || r.startTime || "10:00",
         endTime: r.end_time || r.endtime || r.endTime || "11:00",
-        subject: r.subject || ""
+        subject: r.subject || "",
+        student_id: r.student_id || null
       };
     });
   },
@@ -61,7 +62,8 @@ export const routineService = {
       endtime: routine.endTime,
       day: routine.day,
       subject: routine.subject,
-      user_id: user.id
+      user_id: user.id,
+      student_id: routine.student_id || null
     };
 
     const { data, error } = await supabase
@@ -81,7 +83,8 @@ export const routineService = {
     // Map Partial<Routine> to database fields
     const updateData: any = {
       day: routine.day,
-      subject: routine.subject
+      subject: routine.subject,
+      student_id: routine.student_id
     };
 
     if (routine.className !== undefined) updateData.class = routine.className;

@@ -8,6 +8,7 @@ export interface Routine {
   startTime: string; // HH:MM
   endTime: string;   // HH:MM
   subject?: string;
+  student_id?: string | null;
 }
 
 export type NewRoutine = Omit<Routine, "id" | "user_id">;

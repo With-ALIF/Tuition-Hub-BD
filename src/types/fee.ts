@@ -7,6 +7,12 @@ export interface FeeRecord {
   fee_month: string;
   status: 'paid' | 'due' | 'pending' | 'unpaid';
   created_at: string;
+  wallet_id?: string | null;
+  wallet?: {
+    name: string;
+    color?: string;
+    icon?: string;
+  } | null;
   students?: {
     name: string;
     photo?: string;

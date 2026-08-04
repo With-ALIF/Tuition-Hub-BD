@@ -5,8 +5,8 @@ export interface TutorSettings {
   telegram_chat_id?: string;
 }
 
-// Global Bot Token provided by the user
-export const TELEGRAM_BOT_TOKEN = "8777653894:AAGudHzCgGPhz3X6cpkY2QLv7zDoG9uDcDY";
+// Global Bot Token provided by the user loaded from environment variable for security
+export const TELEGRAM_BOT_TOKEN = (import.meta.env.VITE_TELEGRAM_BOT_TOKEN || "").trim();
 
 /**
  * Fetch tutor Specific Telegram Settings from Supabase user_telegram table

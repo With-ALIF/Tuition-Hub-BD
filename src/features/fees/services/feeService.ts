@@ -15,22 +15,67 @@ export const fetchStudents = async (): Promise<Student[]> => {
   return data as Student[];
 };
 
-export const fetchFees = async (studentsData: Student[]): Promise<FeeRecord[]> => {
+export const fetchWallets = async (): Promise<any[]> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
   
   const { data, error } = await supabase
-    .from("fees")
+    .from("wallets")
     .select("*")
     .eq("user_id", user.id);
     
-  if (error) throw error;
+  if (error) {
+    console.error("Error fetching wallets:", error);
+    return [];
+  }
+  return data || [];
+};
+
+export const createWallet = async (name: string, accountName?: string, type: string = "other"): Promise<any> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("User not authenticated");
   
-  return data
+  const { data, error } = await supabase
+    .from("wallets")
+    .insert({
+      user_id: user.id,
+      name,
+      account_name: accountName || null,
+      type,
+      color: type === "bkash" ? "#e11d48" : type === "rocket" ? "#7c3aed" : type === "nagad" ? "#ea580c" : "#475569",
+      icon: type === "cash" ? "dollar-sign" : "wallet"
+    })
+    .select()
+    .single();
+    
+  if (error) throw error;
+  return data;
+};
+
+export const fetchFees = async (studentsData: Student[]): Promise<FeeRecord[]> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+  
+  const [feesResult, walletsResult] = await Promise.all([
+    supabase.from("fees").select("*").eq("user_id", user.id),
+    supabase.from("wallets").select("*").eq("user_id", user.id)
+  ]);
+  
+  if (feesResult.error) throw feesResult.error;
+  
+  const walletsData = walletsResult.data || [];
+  
+  return feesResult.data
     .map((fee: any) => {
       const student = studentsData.find(s => s.id === fee.student_id);
+      const wallet = walletsData.find((w: any) => w.id === fee.wallet_id);
       return {
         ...fee,
+        wallet: wallet ? {
+          name: wallet.name,
+          color: wallet.color,
+          icon: wallet.icon
+        } : null,
         students: student ? { 
           name: student.name, 
           photo: student.photo,

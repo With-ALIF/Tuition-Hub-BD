@@ -105,8 +105,21 @@ export const FeesTable: React.FC<FeesTableProps> = ({
             </div>
 
             <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-900 p-4 rounded-xl">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Amount</p>
-              <p className="text-xl font-black text-slate-900 dark:text-white tracking-tight">৳{fee.amount}</p>
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Amount</p>
+                <p className="text-xl font-black text-slate-900 dark:text-white tracking-tight">৳{fee.amount}</p>
+              </div>
+              {fee.wallet && (
+                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/80 rounded-xl shadow-sm">
+                  <div 
+                    className="w-2 h-2 rounded-full" 
+                    style={{ backgroundColor: fee.wallet.color || '#475569' }} 
+                  />
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    {fee.wallet.name}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4 py-4 border-y border-slate-100 dark:border-slate-700/50">

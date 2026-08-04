@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { ToastContext } from "../../../context/ToastContext";
-import { fetchStudents, fetchFees, markFeeAsPaid, markFeeAsUnpaid, addPayment, deleteFee, updatePayment } from "../services/feeService";
+import { fetchStudents, fetchFees, markFeeAsPaid, markFeeAsUnpaid, addPayment, deleteFee, updatePayment, fetchWallets } from "../services/feeService";
 import { Student, FeeRecord } from "../types/fee.types";
 import { downloadPDF } from "../utils/feeUtils";
 import { notifyPayment } from "@/src/utils/telegramService";
@@ -9,6 +9,7 @@ export const useFees = () => {
   const { showToast } = useContext(ToastContext);
   const [fees, setFees] = useState<FeeRecord[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [wallets, setWallets] = useState<any[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFeeId, setEditingFeeId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -19,7 +20,8 @@ export const useFees = () => {
     amount: 0,
     payment_date: new Date().toISOString().split('T')[0],
     fee_month: new Date().toISOString().slice(0, 7), // YYYY-MM format
-    status: 'paid' as 'paid' | 'due'
+    status: 'paid' as 'paid' | 'due',
+    wallet_id: "" as string | null
   });
 
   useEffect(() => {
@@ -31,6 +33,9 @@ export const useFees = () => {
       const studentsData = await fetchStudents();
       setStudents(studentsData);
 
+      const walletsData = await fetchWallets();
+      setWallets(walletsData);
+
       const feesData = await fetchFees(studentsData);
       setFees(feesData);
       
@@ -40,6 +45,7 @@ export const useFees = () => {
       showToast("Failed to fetch data", "error");
       setFees([]);
       setStudents([]);
+      setWallets([]);
       setLoading(false);
     }
   };
@@ -136,11 +142,17 @@ export const useFees = () => {
     try {
       const student = students.find(s => s.id === newPayment.student_id);
       
+      // If wallet_id is empty string, we set it to null
+      const payload = {
+        ...newPayment,
+        wallet_id: newPayment.wallet_id || null
+      };
+
       if (editingFeeId) {
-        await updatePayment(editingFeeId, newPayment);
+        await updatePayment(editingFeeId, payload);
         showToast("Payment record updated!");
       } else {
-        await addPayment(newPayment);
+        await addPayment(payload);
         showToast("Payment recorded successfully!");
         if (student) {
           try {
@@ -166,7 +178,8 @@ export const useFees = () => {
         amount: 0,
         payment_date: new Date().toISOString().split('T')[0],
         fee_month: new Date().toISOString().slice(0, 7),
-        status: 'paid'
+        status: 'paid',
+        wallet_id: ""
       });
     } catch (err: any) {
       console.error("Error saving payment:", err);
@@ -180,7 +193,8 @@ export const useFees = () => {
       amount: fee.amount,
       payment_date: fee.payment_date,
       fee_month: fee.fee_month || new Date().toISOString().slice(0, 7),
-      status: fee.status as 'paid' | 'due'
+      status: fee.status as 'paid' | 'due',
+      wallet_id: fee.wallet_id || ""
     });
     setEditingFeeId(fee.id);
     setIsModalOpen(true);
@@ -204,6 +218,7 @@ export const useFees = () => {
     searchTerm,
     setSearchTerm,
     students,
+    wallets,
     isModalOpen,
     setIsModalOpen,
     loading,
@@ -215,6 +230,7 @@ export const useFees = () => {
     handleAddPayment,
     handleEditFee,
     handleDeleteFee,
-    editingFeeId
+    editingFeeId,
+    refreshData: fetchData
   };
 };

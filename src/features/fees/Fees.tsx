@@ -24,7 +24,9 @@ export const Fees: React.FC = () => {
     requestSort,
     searchTerm,
     setSearchTerm,
-    editingFeeId
+    editingFeeId,
+    wallets,
+    refreshData
   } = useFees();
 
   if (loading) return <div className="p-8 text-center text-slate-500">Loading records...</div>;
@@ -62,6 +64,8 @@ export const Fees: React.FC = () => {
         setNewPayment={setNewPayment}
         onSubmit={handleAddPayment}
         isEditing={!!editingFeeId}
+        wallets={wallets}
+        onRefreshWallets={refreshData}
       />
     </div>
   );
