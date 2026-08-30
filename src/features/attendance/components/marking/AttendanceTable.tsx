@@ -32,6 +32,9 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
       {sessions.map((routine) => {
         const routineTime = routine.startTime || '10:00';
         const batchStudents = students.filter(s => {
+          if (routine.student_id) {
+            return s.id === routine.student_id;
+          }
           const isMatch = s.class === routine.className || s.name === routine.className;
           const trackingKey = `${s.id}_${routineTime}`;
           if (isMatch && !renderedStudents.has(trackingKey)) {

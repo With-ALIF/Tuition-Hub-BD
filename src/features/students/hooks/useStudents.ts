@@ -27,11 +27,11 @@ export const useStudents = () => {
 
   const addStudent = async (student: NewStudent) => {
     try {
-      await studentService.addStudent(student);
+      const studentId = await studentService.addStudent(student);
       
-      // Automatically sync routine based on class days
+      // Automatically sync routine based on class days for this specific student
       try {
-        await routineService.syncRoutineFromStudent(student);
+        await routineService.syncRoutineFromStudent(student, studentId);
       } catch (routineErr) {
         console.error("Failed to sync routine:", routineErr);
       }
@@ -65,9 +65,9 @@ export const useStudents = () => {
     try {
       await studentService.updateStudent(student);
 
-      // Automatically sync routine based on class days
+      // Automatically sync routine based on class days for this specific student
       try {
-        await routineService.syncRoutineFromStudent(student);
+        await routineService.syncRoutineFromStudent(student, student.id);
       } catch (routineErr) {
         console.error("Failed to sync routine:", routineErr);
       }

@@ -116,9 +116,12 @@ export const routineService = {
     if (error) throw error;
   },
 
-  syncRoutineFromStudent: async (student: Student | NewStudent): Promise<void> => {
+  syncRoutineFromStudent: async (student: Student | NewStudent, studentId?: string): Promise<void> => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+
+    const sId = studentId || (student as Student).id;
+    if (!sId) return;
 
     const className = student.class;
     if (!className) return;
@@ -128,31 +131,11 @@ export const routineService = {
       'Wed': 'Wednesday', 'Thu': 'Thursday', 'Fri': 'Friday'
     };
 
-    // Fetch all students in this batch to get a union of required days
-    const { data: batchStudents } = await supabase
-      .from("students")
-      .select("class_days")
-      .eq("user_id", user.id)
-      .eq("class", className);
-
-    const allRequiredDays = new Set<string>();
-    
-    if (batchStudents) {
-      batchStudents.forEach(s => {
-        if (s.class_days) {
-          s.class_days.forEach((dayAbbr: string) => {
-            const fullDay = dayMap[dayAbbr];
-            if (fullDay) allRequiredDays.add(fullDay);
-          });
-        }
-      });
-    }
-
-    // Also include the current student (as it might not be committed yet if this is called optimistically)
+    const studentDays = new Set<string>();
     if (student.class_days) {
       student.class_days.forEach(dayAbbr => {
         const fullDay = dayMap[dayAbbr];
-        if (fullDay) allRequiredDays.add(fullDay);
+        if (fullDay) studentDays.add(fullDay);
       });
     }
 
@@ -161,12 +144,12 @@ export const routineService = {
     const endH = (h + 1) % 24;
     const endTime = `${endH.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
 
-    // Fetch existing routines for this batch
+    // Fetch existing routines for this specific student_id
     const { data: existingRoutines } = await supabase
       .from("routines")
       .select("id, day")
       .eq("user_id", user.id)
-      .eq("class", className);
+      .eq("student_id", sId);
 
     const existingDaysMap = new Map<string, string>();
     if (existingRoutines) {
@@ -175,9 +158,9 @@ export const routineService = {
       });
     }
 
-    const daysToAdd = Array.from(allRequiredDays).filter(d => !existingDaysMap.has(d));
+    const daysToAdd = Array.from(studentDays).filter(d => !existingDaysMap.has(d));
     const daysToDeleteIds = Array.from(existingDaysMap.entries())
-      .filter(([day, _id]) => !allRequiredDays.has(day))
+      .filter(([day, _id]) => !studentDays.has(day))
       .map(([_day, id]) => id);
 
     if (daysToDeleteIds.length > 0) {
@@ -190,7 +173,8 @@ export const routineService = {
       day: day,
       starttime: startTime,
       endtime: endTime,
-      subject: student.subject || "Class"
+      subject: student.subject || "Class",
+      student_id: sId
     }));
 
     if (newRoutines.length > 0) {

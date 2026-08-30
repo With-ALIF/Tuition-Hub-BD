@@ -19,14 +19,22 @@ export const fetchWallets = async (): Promise<any[]> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
   
-  const { data, error } = await supabase
-    .from("wallets")
+  let { data, error } = await supabase
+    .from("money_wallets")
     .select("*")
     .eq("user_id", user.id);
     
   if (error) {
-    console.error("Error fetching wallets:", error);
-    return [];
+    // Fallback to "wallets" table if money_wallets doesn't exist
+    const fallback = await supabase
+      .from("wallets")
+      .select("*")
+      .eq("user_id", user.id);
+    if (fallback.error) {
+      console.error("Error fetching wallets:", fallback.error);
+      return [];
+    }
+    return fallback.data || [];
   }
   return data || [];
 };
@@ -35,20 +43,31 @@ export const createWallet = async (name: string, accountName?: string, type: str
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("User not authenticated");
   
-  const { data, error } = await supabase
-    .from("wallets")
-    .insert({
-      user_id: user.id,
-      name,
-      account_name: accountName || null,
-      type,
-      color: type === "bkash" ? "#e11d48" : type === "rocket" ? "#7c3aed" : type === "nagad" ? "#ea580c" : "#475569",
-      icon: type === "cash" ? "dollar-sign" : "wallet"
-    })
+  const payload = {
+    user_id: user.id,
+    name,
+    account_name: accountName || null,
+    type,
+    color: type === "bkash" ? "#e11d48" : type === "rocket" ? "#7c3aed" : type === "nagad" ? "#ea580c" : "#475569",
+    icon: type === "cash" ? "dollar-sign" : "wallet"
+  };
+
+  let { data, error } = await supabase
+    .from("money_wallets")
+    .insert(payload)
     .select()
     .single();
     
-  if (error) throw error;
+  if (error) {
+    // Fallback to "wallets" table
+    const fallback = await supabase
+      .from("wallets")
+      .insert(payload)
+      .select()
+      .single();
+    if (fallback.error) throw fallback.error;
+    return fallback.data;
+  }
   return data;
 };
 
@@ -56,16 +75,15 @@ export const fetchFees = async (studentsData: Student[]): Promise<FeeRecord[]> =
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
   
-  const [feesResult, walletsResult] = await Promise.all([
-    supabase.from("fees").select("*").eq("user_id", user.id),
-    supabase.from("wallets").select("*").eq("user_id", user.id)
-  ]);
+  const walletsData = await fetchWallets();
+  const { data: feesData, error: feesError } = await supabase
+    .from("fees")
+    .select("*")
+    .eq("user_id", user.id);
   
-  if (feesResult.error) throw feesResult.error;
+  if (feesError) throw feesError;
   
-  const walletsData = walletsResult.data || [];
-  
-  return feesResult.data
+  return (feesData || [])
     .map((fee: any) => {
       const student = studentsData.find(s => s.id === fee.student_id);
       const wallet = walletsData.find((w: any) => w.id === fee.wallet_id);
@@ -113,8 +131,24 @@ export const markFeeAsUnpaid = async (id: string): Promise<void> => {
 
 export const deleteFee = async (id: string): Promise<void> => {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) throw new Error("User not authenticated");
   
+  // First, delete associated money_transactions records explicitly
+  try {
+    const { error: txErr } = await supabase
+      .from("money_transactions")
+      .delete()
+      .eq("fee_id", id)
+      .eq("user_id", user.id);
+      
+    if (txErr) {
+      console.warn("money_transactions delete warning:", txErr);
+    }
+  } catch (txErr) {
+    console.warn("Could not delete from money_transactions:", txErr);
+  }
+
+  // Now delete the fee record
   const { error } = await supabase
     .from("fees")
     .delete()
@@ -131,25 +165,64 @@ export const updatePayment = async (id: string, paymentData: any): Promise<void>
   const { error } = await supabase
     .from("fees")
     .update({
-      ...paymentData
+      ...paymentData,
+      wallet_id: paymentData.wallet_id || null
     })
     .eq("id", id)
     .eq("user_id", user.id);
     
   if (error) throw error;
+
+  // Update corresponding money_transactions record safely
+  try {
+    await supabase
+      .from("money_transactions")
+      .update({
+        wallet_id: paymentData.wallet_id || null,
+        amount: paymentData.amount,
+        transaction_date: paymentData.payment_date || new Date().toISOString().split('T')[0],
+        title: `Fee Payment - ${paymentData.fee_month || 'General'}`
+      })
+      .eq("fee_id", id)
+      .eq("user_id", user.id);
+  } catch (txErr) {
+    console.warn("Could not update money_transactions:", txErr);
+  }
 };
 
 export const addPayment = async (paymentData: any): Promise<void> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   
-  const { error } = await supabase
+  const feePayload = {
+    ...paymentData,
+    wallet_id: paymentData.wallet_id || null,
+    user_id: user.id,
+    created_at: new Date().toISOString()
+  };
+
+  const { data: insertedFee, error } = await supabase
     .from("fees")
-    .insert({
-      ...paymentData,
-      user_id: user.id,
-      created_at: new Date().toISOString()
-    });
+    .insert(feePayload)
+    .select()
+    .single();
     
   if (error) throw error;
+
+  // Insert corresponding record into money_transactions table safely
+  if (insertedFee) {
+    try {
+      await supabase.from("money_transactions").insert({
+        user_id: user.id,
+        wallet_id: paymentData.wallet_id || null,
+        title: `Fee Payment - ${paymentData.fee_month || 'General'}`,
+        amount: paymentData.amount,
+        is_income: true,
+        transaction_date: paymentData.payment_date || new Date().toISOString().split('T')[0],
+        fee_id: insertedFee.id
+      });
+    } catch (txErr) {
+      console.warn("Could not insert into money_transactions:", txErr);
+    }
+  }
 };

@@ -4,13 +4,16 @@ import { Student } from "../../students/types/student.types";
 interface RoutineCardStudentsProps {
   className: string;
   students: Student[];
+  studentId?: string | null;
 }
 
-export const RoutineCardStudents: React.FC<RoutineCardStudentsProps> = ({ className, students }) => {
-  const batchStudents = students.filter(s => 
-    (s.class === className || s.name === className) && 
-    s.status !== 'finished'
-  );
+export const RoutineCardStudents: React.FC<RoutineCardStudentsProps> = ({ className, students, studentId }) => {
+  const batchStudents = students.filter(s => {
+    if (studentId) {
+      return s.id === studentId && s.status !== 'finished';
+    }
+    return (s.class === className || s.name === className) && s.status !== 'finished';
+  });
 
   return (
     <div className="pt-3 border-t border-slate-50 dark:border-slate-700/50">

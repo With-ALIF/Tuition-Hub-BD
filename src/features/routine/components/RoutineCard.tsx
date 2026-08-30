@@ -20,7 +20,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({ routine, students, onE
     <div className="flex flex-col gap-4">
       <RoutineCardHeader routine={routine} onEdit={onEdit} onDelete={onDelete} />
       <RoutineCardDetails routine={routine} />
-      <RoutineCardStudents className={routine.className} students={students} />
+      <RoutineCardStudents className={routine.className} students={students} studentId={routine.student_id} />
     </div>
   </div>
 );

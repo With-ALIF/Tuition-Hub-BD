@@ -79,14 +79,22 @@ export const useAttendanceMarking = (date: string) => {
     // 1. Start with all routinely scheduled classes for the day that have active students
     // We filter activeRoutines to only include those where at least one active student exists
     const sessionList = activeRoutines
-      .filter(r => allStudents.some(s => s.class === r.className || s.name === r.className))
+      .filter(r => {
+        if (r.student_id) {
+          return allStudents.some(s => s.id === r.student_id && s.status !== 'finished');
+        }
+        return allStudents.some(s => s.class === r.className || s.name === r.className);
+      })
       .map(r => ({ ...r, type: 'scheduled' as const }));
     
     // Track routine-covered students to prevent extra session duplicates
     const coveredMap = new Map<string, Set<string>>();
     sessionList.forEach(session => {
       const routineTime = session.startTime || '10:00';
-      const batchStudents = allStudents.filter(s => s.class === session.className || s.name === session.className);
+      const batchStudents = allStudents.filter(s => {
+        if (session.student_id) return s.id === session.student_id;
+        return s.class === session.className || s.name === session.className;
+      });
       batchStudents.forEach(s => {
         if (!coveredMap.has(s.id)) coveredMap.set(s.id, new Set());
         coveredMap.get(s.id)?.add(routineTime);

@@ -61,17 +61,23 @@ export const UpcomingClasses: React.FC = () => {
   const tomorrow = getTomorrowDay();
 
   const todayClasses = routines
-    .filter(r => 
-      r.day.toLowerCase() === today.toLowerCase() &&
-      students.some(s => (s.class === r.className || s.name === r.className) && s.status !== 'finished')
-    )
+    .filter(r => {
+      const isDayMatch = r.day.toLowerCase() === today.toLowerCase();
+      if (!isDayMatch) return false;
+      if (!r.student_id) return false;
+      const student = students.find(s => s.id === r.student_id);
+      return student && student.status !== 'finished';
+    })
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   const tomorrowClasses = routines
-    .filter(r => 
-      r.day.toLowerCase() === tomorrow.toLowerCase() &&
-      students.some(s => (s.class === r.className || s.name === r.className) && s.status !== 'finished')
-    )
+    .filter(r => {
+      const isDayMatch = r.day.toLowerCase() === tomorrow.toLowerCase();
+      if (!isDayMatch) return false;
+      if (!r.student_id) return false;
+      const student = students.find(s => s.id === r.student_id);
+      return student && student.status !== 'finished';
+    })
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   const currentClasses = activeTab === 'today' ? todayClasses : tomorrowClasses;

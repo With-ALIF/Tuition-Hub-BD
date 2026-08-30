@@ -183,7 +183,11 @@ export const useFees = () => {
       });
     } catch (err: any) {
       console.error("Error saving payment:", err);
-      showToast(editingFeeId ? "Failed to update payment" : "Failed to record payment", "error");
+      if (err?.code === '42P01' || err?.message?.includes('transactions') || err?.message?.includes('money_transactions')) {
+        showToast("Error: Database 'money_transactions' table is missing or needs configuration.", "error");
+      } else {
+        showToast(err?.message || (editingFeeId ? "Failed to update payment" : "Failed to record payment"), "error");
+      }
     }
   };
 
@@ -207,7 +211,11 @@ export const useFees = () => {
       showToast("Payment record deleted!");
     } catch (err: any) {
       console.error("Error deleting fee:", err);
-      showToast("Failed to delete record", "error");
+      if (err?.code === '42P01' || err?.message?.includes('transactions') || err?.message?.includes('money_transactions')) {
+        showToast("Error: Database 'money_transactions' or 'transactions' table/trigger configuration issue.", "error");
+      } else {
+        showToast(err?.message || "Failed to delete record", "error");
+      }
     }
   };
 

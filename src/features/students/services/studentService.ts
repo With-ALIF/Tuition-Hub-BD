@@ -30,13 +30,13 @@ export const studentService = {
     })) as Student[];
   },
 
-  async addStudent(student: NewStudent): Promise<void> {
+  async addStudent(student: NewStudent): Promise<string> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error("User not authenticated. Please login again.");
     
     const cleanDate = (dateStr: string | undefined) => (!dateStr || dateStr.trim() === "") ? null : dateStr;
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("students")
       .insert({
         name: student.name,
@@ -55,9 +55,12 @@ export const studentService = {
         lectures_per_month: student.lectures_per_month || 0,
         lectures_per_week: student.lectures_per_week || 0,
         user_id: user.id
-      });
+      })
+      .select()
+      .single();
       
     if (error) throw error;
+    return data.id;
   },
 
   async updateStudent(student: Student): Promise<void> {

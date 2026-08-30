@@ -37,45 +37,43 @@ export const usePendingClasses = () => {
       const pending: PendingClass[] = [];
       const caughtUp: CaughtUpClass[] = [];
 
-      const classNames = Array.from(new Set(routinesList.map(r => r.className)));
+      for (const r of routinesList) {
+        const student = r.student_id ? studentsList.find(s => s.id === r.student_id && s.status !== 'finished') : null;
+        const batchStudents = r.student_id 
+          ? (student ? [student] : [])
+          : studentsList.filter(s => (s.class === r.className || s.name === r.className) && s.status !== 'finished');
 
-      for (const className of classNames) {
-        const batchStudents = studentsList.filter(s => 
-          (s.class === className || s.name === className) && 
-          s.status !== 'finished'
-        );
         if (batchStudents.length === 0) continue;
         const studentIds = batchStudents.map(s => s.id);
 
         const actualAttendances: { date: string }[] = [];
         const seenActual = new Set<string>();
 
-        for (const r of attendanceRecords) {
-          if (studentIds.includes(r.student_id)) {
-            const key = r.date;
+        for (const rec of attendanceRecords) {
+          if (studentIds.includes(rec.student_id)) {
+            const key = rec.date;
             if (!seenActual.has(key)) {
               seenActual.add(key);
-              actualAttendances.push({ date: r.date });
+              actualAttendances.push({ date: rec.date });
             }
           }
         }
 
         const scheduledSlots: { date: string; routine: Routine }[] = [];
         for (const item of sortedPastDatesList) {
-          const scheduledRoutines = routinesList.filter(r => r.day === item.dayName && r.className === className);
-          for (const r of scheduledRoutines) {
+          if (r.day === item.dayName) {
             const joinedStudents = batchStudents.filter(s => {
               const joinDateOnly = s.join_date ? s.join_date.split('T')[0] : "";
               if (!joinDateOnly) return true;
               return joinDateOnly <= item.date;
             });
             
-            if (joinedStudents.length === 0) continue;
-
-            scheduledSlots.push({
-              date: item.date,
-              routine: r
-            });
+            if (joinedStudents.length > 0) {
+              scheduledSlots.push({
+                date: item.date,
+                routine: r
+              });
+            }
           }
         }
 
@@ -98,14 +96,14 @@ export const usePendingClasses = () => {
           const matchIdx = unusedActuals.findIndex(a => a.date >= slot.date);
           if (matchIdx !== -1) {
             caughtUp.push({
-              className: slot.routine.className,
+              className: `${slot.routine.className}${student ? ` (${student.name})` : ''}`,
               originalDate: slot.date,
               coveredDate: unusedActuals[matchIdx].date
             });
             unusedActuals.splice(matchIdx, 1);
           } else {
             pending.push({
-              className: slot.routine.className,
+              className: `${slot.routine.className}${student ? ` (${student.name})` : ''}`,
               day: slot.routine.day,
               date: slot.date,
               subject: slot.routine.subject

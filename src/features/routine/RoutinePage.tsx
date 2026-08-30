@@ -29,9 +29,11 @@ export const RoutinePage: React.FC = () => {
 
   const filteredRoutines = useMemo(() => {
     if (!routines || !students) return [];
-    return routines.filter(r => 
-      students.some(s => (s.class === r.className || s.name === r.className) && s.status !== 'finished')
-    );
+    return routines.filter(r => {
+      if (!r.student_id) return false;
+      const student = students.find(s => s.id === r.student_id);
+      return student && student.status !== 'finished';
+    });
   }, [routines, students]);
 
   if (loading) return <div className="p-8 text-center text-slate-500">Loading routine...</div>;
