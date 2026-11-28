@@ -13,7 +13,7 @@ export const useSaveAttendance = () => {
         const { records, students, allStudents, date, shift, routines, setInitialRecords, fetchPendingClasses, showToast } = params;
         try {
             const { data: allAttendance, error: attError } = await supabase
-                .from("attendance")
+                .from("tution_attendance")
                 .select("*")
                 .eq("user_id", user.id);
             const { data: allFees, error: feesError } = await supabase
@@ -66,6 +66,7 @@ export const useSaveAttendance = () => {
                     if (isStatusChanged && (status === 'present' || status === 'absent')) {
                         try {
                             await notifyAttendance({
+                                studentId: student.id,
                                 studentName: student.name,
                                 studentTelegramChatId: student.telegram_chat_id,
                                 status,

@@ -8,9 +8,11 @@ export const useDashboard = () => {
     const [loading, setLoading] = useState(true);
     useEffect(() => {
         let isActive = true;
-        const loadStats = async () => {
-            if (!isActive)
+        let loadedUserId = null;
+        const loadStats = async (userId) => {
+            if (!isActive || loadedUserId === userId)
                 return;
+            loadedUserId = userId;
             setLoading(true);
             try {
                 const data = await fetchDashboardData();
@@ -26,17 +28,20 @@ export const useDashboard = () => {
             }
         };
         const { data: { subscription: authListener } } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === "TOKEN_REFRESHED")
+                return;
             if (session?.user && isActive) {
-                loadStats();
+                loadStats(session.user.id);
             }
             else if (!session && isActive) {
+                loadedUserId = null;
                 setStats(null);
                 setLoading(false);
             }
         });
         supabase.auth.getSession().then(({ data: { session } }) => {
             if (session?.user && isActive) {
-                loadStats();
+                loadStats(session.user.id);
             }
             else if (!session && isActive) {
                 setLoading(false);

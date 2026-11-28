@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ToastContext } from "../context/ToastContext";
 import { supabase } from "../lib/supabase";
@@ -11,9 +11,10 @@ export default function AppProviders({ children }) {
     const [toast, setToast] = useState(null);
     const pathname = usePathname();
     const router = useRouter();
-    const showToast = (message, type = "success") => {
+    const showToast = useCallback((message, type = "success") => {
         setToast({ message, type });
-    };
+    }, []);
+    const toastContextValue = useMemo(() => ({ showToast }), [showToast]);
     useEffect(() => {
         if (typeof window !== "undefined" && "serviceWorker" in navigator) {
             navigator.serviceWorker.getRegistrations().then((regs) => {
@@ -28,11 +29,15 @@ export default function AppProviders({ children }) {
     }, []);
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
-            setUser(session?.user ?? null);
+            const nextUser = session?.user ?? null;
+            setUser((prev) => (prev?.id === nextUser?.id ? prev : nextUser));
             setLoading(false);
         });
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user ?? null);
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === "TOKEN_REFRESHED")
+                return;
+            const nextUser = session?.user ?? null;
+            setUser((prev) => (prev?.id === nextUser?.id ? prev : nextUser));
             setLoading(false);
         });
         return () => subscription.unsubscribe();
@@ -59,7 +64,7 @@ export default function AppProviders({ children }) {
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500"></div>
       </div>);
     }
-    return (<ToastContext.Provider value={{ showToast }}>
+    return (<ToastContext.Provider value={toastContextValue}>
       {children}
 
       {toast && (<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4" onClick={() => setToast(null)}>

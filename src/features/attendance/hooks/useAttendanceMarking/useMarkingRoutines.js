@@ -1,25 +1,21 @@
 import { useState, useEffect, useMemo } from "react";
 import { format, parseISO } from "date-fns";
-import { routineService } from "@/src/features/routine/services/routineService";
-import { supabase } from "../../../../lib/supabase";
+import { fetchStudents } from "../../services/studentService";
+import { buildRoutinesFromStudents } from "../../../../utils/studentRoutines";
+
 export const useMarkingRoutines = (date) => {
     const [routines, setRoutines] = useState([]);
     useEffect(() => {
-        let unsubscribe;
-        const setupSubscription = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user) {
-                unsubscribe = routineService.subscribeToRoutines((data) => {
-                    setRoutines(data);
-                }, user.id);
-                const initialData = await routineService.fetchRoutines();
-                setRoutines(initialData);
+        let isActive = true;
+        fetchStudents()
+            .then((students) => {
+            if (isActive) {
+                setRoutines(buildRoutinesFromStudents(students));
             }
-        };
-        setupSubscription();
+        })
+            .catch((err) => console.error("Error deriving routines from students:", err));
         return () => {
-            if (unsubscribe)
-                unsubscribe();
+            isActive = false;
         };
     }, []);
     const dayOfWeek = useMemo(() => {

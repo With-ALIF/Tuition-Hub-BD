@@ -1,5 +1,6 @@
 import React, { useContext, useState } from "react";
-import { Lock, Send } from "lucide-react";
+import { Lock, LogOut, Send } from "lucide-react";
+import { supabase } from "@/src/lib/supabase";
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
 import { useUser } from "@/src/hooks/useUser";
 import { ProfileHeader } from "./components/ProfileHeader";
@@ -16,6 +17,17 @@ export const Profile = () => {
     const displayEmail = userProfile?.email || "";
     const avatarUrl = userProfile?.avatar_url || null;
     const initial = displayName.charAt(0).toUpperCase();
+    const [loggingOut, setLoggingOut] = useState(false);
+
+    const handleLogOut = async () => {
+      setLoggingOut(true);
+      try {
+        await supabase.auth.signOut();
+      } catch (error) {
+        console.error("Error signing out:", error);
+        setLoggingOut(false);
+      }
+    };
     return (<div className="space-y-4 lg:h-[calc(100vh-3rem)] lg:flex lg:flex-col lg:overflow-hidden">
       <div className="shrink-0">
         <ProfileHeader />
@@ -69,6 +81,16 @@ export const Profile = () => {
                   <p className="text-xs font-semibold text-slate-800">Protected</p>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={handleLogOut}
+                disabled={loggingOut}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition-all border border-red-100 active:scale-95 disabled:opacity-50 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>{loggingOut ? "Logging out..." : "Log Out"}</span>
+              </button>
             </div>
           </div>
         </aside>

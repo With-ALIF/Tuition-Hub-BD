@@ -5,9 +5,11 @@ export const studentService = {
         if (!user)
             return [];
         const { data, error } = await supabase
-            .from("students")
+            .from("tution_students")
             .select("*")
-            .eq("user_id", user.id);
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: true })
+            .order("id", { ascending: true });
         if (error)
             throw error;
         if (!data)
@@ -32,7 +34,7 @@ export const studentService = {
             throw new Error("User not authenticated. Please login again.");
         const cleanDate = (dateStr) => (!dateStr || dateStr.trim() === "") ? null : dateStr;
         const { data, error } = await supabase
-            .from("students")
+            .from("tution_students")
             .insert({
             name: student.name,
             class: student.class,
@@ -63,7 +65,7 @@ export const studentService = {
             throw new Error("User not authenticated");
         const cleanDate = (dateStr) => (!dateStr || dateStr.trim() === "") ? null : dateStr;
         const { error } = await supabase
-            .from("students")
+            .from("tution_students")
             .update({
             name: student.name,
             class: student.class,
@@ -91,7 +93,7 @@ export const studentService = {
         if (!user)
             throw new Error("User not authenticated");
         const { error } = await supabase
-            .from("students")
+            .from("tution_students")
             .delete()
             .eq("id", id)
             .eq("user_id", user.id);

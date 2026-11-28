@@ -18,7 +18,7 @@ export const usePendingClasses = () => {
             let attendanceRecords = [];
             if (allDateStrings.length > 0) {
                 const { data, error } = await supabase
-                    .from("attendance")
+                    .from("tution_attendance")
                     .select("*")
                     .eq("user_id", user.id)
                     .in("date", allDateStrings);

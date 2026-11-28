@@ -13,7 +13,7 @@ export const fetchDashboardData = async () => {
     }
     try {
         const { data: students, error: studentsError } = await supabase
-            .from("students")
+            .from("tution_students")
             .select("*")
             .eq("user_id", user.id);
         if (studentsError)
@@ -51,7 +51,7 @@ export const fetchDashboardData = async () => {
             }
         });
         const { data: attendanceData, error: attendanceError } = await supabase
-            .from("attendance")
+            .from("tution_attendance")
             .select("*")
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })

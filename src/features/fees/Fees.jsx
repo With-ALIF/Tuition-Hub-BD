@@ -7,19 +7,22 @@ import { PaymentModal } from "./components/PaymentModal";
 export const Fees = () => {
     const { fees, students, isModalOpen, setIsModalOpen, loading, newPayment, setNewPayment, handleMarkAsPaid, handleMarkAsUnpaid, handleDownloadPDF, handleAddPayment, handleEditFee, handleDeleteFee, sortConfig, requestSort, searchTerm, setSearchTerm, editingFeeId, wallets, refreshData } = useFees();
     if (loading)
-        return <div className="p-8 text-center text-slate-500">Loading records...</div>;
-    return (<div className="space-y-4">
+        return (<div className="space-y-4 animate-pulse">
+        <div className="h-14 bg-slate-200/70 rounded-2xl w-full"/>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[1, 2].map((i) => (<div key={i} className="h-24 bg-slate-200/70 rounded-2xl"/>))}
+        </div>
+        <div className="h-14 bg-slate-200/70 rounded-2xl w-full"/>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (<div key={i} className="h-52 bg-slate-200/70 rounded-2xl"/>))}
+        </div>
+      </div>);
+    return (<div className="space-y-5 pb-10">
       <FeesHeader onRecordPayment={() => setIsModalOpen(true)}/>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-9 space-y-4">
-          <FeesTable fees={fees} onDownloadPDF={handleDownloadPDF} onMarkAsPaid={handleMarkAsPaid} onMarkAsUnpaid={handleMarkAsUnpaid} onEditFee={handleEditFee} onDeleteFee={handleDeleteFee} onSort={requestSort} sortConfig={sortConfig} searchTerm={searchTerm} onSearchChange={setSearchTerm}/>
-        </div>
+      <SummaryCard fees={fees}/>
 
-        <div className="lg:col-span-3 space-y-4">
-          <SummaryCard fees={fees}/>
-        </div>
-      </div>
+      <FeesTable fees={fees} onDownloadPDF={handleDownloadPDF} onMarkAsPaid={handleMarkAsPaid} onMarkAsUnpaid={handleMarkAsUnpaid} onEditFee={handleEditFee} onDeleteFee={handleDeleteFee} onSort={requestSort} sortConfig={sortConfig} searchTerm={searchTerm} onSearchChange={setSearchTerm}/>
 
       <PaymentModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} students={students} newPayment={newPayment} setNewPayment={setNewPayment} onSubmit={handleAddPayment} isEditing={!!editingFeeId} wallets={wallets} onRefreshWallets={refreshData}/>
     </div>);

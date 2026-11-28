@@ -3,110 +3,111 @@ import { Search, Download, CreditCard, ChevronUp, ChevronDown, Calendar, Clock, 
 import { cn } from "../../../lib/utils";
 export const FeesTable = ({ fees, onDownloadPDF, onMarkAsPaid, onMarkAsUnpaid, onEditFee, onDeleteFee, onSort, sortConfig, searchTerm, onSearchChange }) => {
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-    return (<div className="space-y-6">
-      <div className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
-          <input type="text" placeholder="Search name, id, month, status..." className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all" value={searchTerm} onChange={(e) => onSearchChange(e.target.value)}/>
+    return (<div className="space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200/70 shadow-xs p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"/>
+          <input type="text" placeholder="Search student, month, or status..." className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500/15 focus:border-indigo-500 transition-all" value={searchTerm} onChange={(e) => onSearchChange(e.target.value)}/>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => onSort('amount')} className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-700 hover:border-indigo-500/30 transition-colors">
-            Sort by Amount
-            {sortConfig?.key === 'amount' && (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4"/> : <ChevronDown className="w-4 h-4"/>)}
+          <button type="button" onClick={() => onSort('amount')} className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-700 hover:border-indigo-500/40 hover:text-indigo-600 transition-colors cursor-pointer">
+            <span>Amount</span>
+            {sortConfig?.key === 'amount' && (sortConfig.direction === 'asc' ? <ChevronUp className="w-3.5 h-3.5"/> : <ChevronDown className="w-3.5 h-3.5"/>)}
           </button>
-          <button onClick={onDownloadPDF} className="p-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-500 hover:border-indigo-500/30 transition-colors">
-            <Download className="w-4 h-4"/>
+          <button type="button" onClick={onDownloadPDF} className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-700 hover:border-indigo-500/40 hover:text-indigo-600 transition-colors cursor-pointer" title="Export PDF report">
+            <Download className="w-3.5 h-3.5"/>
+            <span className="hidden sm:inline">Export PDF</span>
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {fees.map((fee) => (<div key={fee.id} className="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-6 flex flex-col gap-4 hover:border-indigo-500/30 transition-all hover:shadow-lg hover:shadow-indigo-500/5 group">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {fees.map((fee) => (<div key={fee.id} className="bg-white rounded-2xl border border-slate-200/70 shadow-xs p-4 sm:p-5 flex flex-col gap-3.5 hover:border-indigo-200 transition-all hover:shadow-md hover:shadow-indigo-500/5 group">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-12 h-12 shrink-0 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">
-                  {fee.students?.photo ? (<img src={fee.students.photo} alt={fee.students.name} className="w-full h-full object-cover rounded-2xl"/>) : (fee.students?.name.charAt(0))}
+                <div className="w-10 h-10 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                  {fee.students?.photo ? (<img src={fee.students.photo} alt={fee.students.name} className="w-full h-full object-cover rounded-xl"/>) : (fee.students?.name?.charAt(0) || "S")}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors truncate">{fee.students?.name}</h3>
-                  <span className={cn("inline-flex items-center px-2 py-0.5 mt-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider", fee.status === 'paid' ? "bg-indigo-100 text-indigo-700" :
-                fee.status === 'unpaid' ? "bg-red-100 text-red-700" :
-                    "bg-orange-100 text-orange-700")}>
+                  <h3 className="font-semibold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors truncate">{fee.students?.name || "Student"}</h3>
+                  <span className={cn("inline-flex items-center px-2 py-0.5 mt-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider", fee.status === 'paid' ? "bg-emerald-50 text-emerald-700" :
+                fee.status === 'unpaid' ? "bg-red-50 text-red-700" :
+                    "bg-amber-50 text-amber-700")}>
                     {fee.status}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <button type="button" onClick={() => onEditFee(fee)} className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 transition-colors" title="Edit payment record">
-                  <Edit2 className="w-4 h-4"/>
+              <div className="flex items-center gap-0.5 shrink-0">
+                <button type="button" onClick={() => onEditFee(fee)} className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer" title="Edit payment record">
+                  <Edit2 className="w-3.5 h-3.5"/>
                 </button>
-                <button type="button" onClick={() => setConfirmDeleteId(fee.id)} className="p-1.5 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors" title="Delete payment record">
-                  <Trash2 className="w-4 h-4"/>
+                <button type="button" onClick={() => setConfirmDeleteId(fee.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" title="Delete payment record">
+                  <Trash2 className="w-3.5 h-3.5"/>
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between bg-slate-50 p-4 rounded-xl">
+            <div className="flex items-center justify-between bg-slate-50/80 px-3.5 py-2.5 rounded-xl border border-slate-100">
               <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Amount</p>
-                <p className="text-xl font-black text-slate-900 tracking-tight">৳{fee.amount}</p>
+                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Amount</p>
+                <p className="text-lg font-bold text-slate-900 tracking-tight">৳{Number(fee.amount).toLocaleString()}</p>
               </div>
-              {fee.wallet && (<div className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200/60 rounded-xl shadow-sm">
+              {fee.wallet && (<div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200/70 rounded-lg">
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: fee.wallet.color || '#475569' }}/>
-                  <span className="text-xs font-bold text-slate-700">
+                  <span className="text-[11px] font-semibold text-slate-700">
                     {fee.wallet.name}
                   </span>
                 </div>)}
             </div>
 
-            <div className="grid grid-cols-2 gap-4 py-4 border-y border-slate-100">
+            <div className="grid grid-cols-2 gap-3 pt-1">
               <div className="flex items-center gap-2 text-slate-600">
-                <Calendar className="w-4 h-4 text-slate-400"/>
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Fee Month</span>
-                  <span className="text-xs font-semibold text-slate-700">
+                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0"/>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[10px] font-medium text-slate-400">Fee Month</span>
+                  <span className="text-xs font-semibold text-slate-700 truncate">
                     {fee.fee_month ? new Date(fee.fee_month + '-01').toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : 'N/A'}
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-2 text-slate-600">
-                <Clock className="w-4 h-4 text-slate-400"/>
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Payment Date</span>
-                  <span className="text-xs font-semibold text-slate-700">
+                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0"/>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[10px] font-medium text-slate-400">Payment Date</span>
+                  <span className="text-xs font-semibold text-slate-700 truncate">
                     {new Date(fee.payment_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                   </span>
                 </div>
               </div>
             </div>
 
-            {confirmDeleteId === fee.id ? (<div className="flex items-center gap-2 mt-auto p-2 bg-red-50 border border-red-200 rounded-2xl">
-                <span className="text-xs font-bold text-red-700 flex-1 ml-1">Confirm delete?</span>
-                <button onClick={() => {
+            {confirmDeleteId === fee.id ? (<div className="flex items-center gap-2 mt-auto p-2 bg-red-50 border border-red-200 rounded-xl">
+                <span className="text-xs font-semibold text-red-700 flex-1 ml-1">Delete record?</span>
+                <button type="button" onClick={() => {
                     onDeleteFee(fee.id);
                     setConfirmDeleteId(null);
-                }} className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all active:scale-95">
-                  Yes, Delete
+                }} className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition-all active:scale-95 cursor-pointer">
+                  Delete
                 </button>
-                <button onClick={() => setConfirmDeleteId(null)} className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all active:scale-95">
+                <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold border border-slate-200 transition-all active:scale-95 cursor-pointer">
                   Cancel
                 </button>
-              </div>) : (fee.status === 'due' && (<div className="flex items-center gap-2 mt-auto">
-                  <button onClick={() => onMarkAsPaid(fee.id)} className="flex-1 px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white rounded-xl text-sm font-bold transition-all active:scale-95">
+              </div>) : (fee.status === 'due' && (<div className="flex items-center gap-2 mt-auto pt-1">
+                  <button type="button" onClick={() => onMarkAsPaid(fee.id)} className="flex-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer">
                     Mark Paid
                   </button>
-                  <button onClick={() => onMarkAsUnpaid(fee.id)} className="flex-1 px-4 py-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-xl text-sm font-bold transition-all active:scale-95">
-                    Unpaid
+                  <button type="button" onClick={() => onMarkAsUnpaid(fee.id)} className="flex-1 px-3 py-2 bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-600 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer">
+                    Mark Unpaid
                   </button>
                 </div>))}
           </div>))}
       </div>
 
-      {fees.length === 0 && (<div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border border-slate-200/60">
-          <CreditCard className="w-16 h-16 text-slate-300 mb-4"/>
-          <p className="text-lg font-bold text-slate-900">No records found</p>
-          <p className="text-slate-500 text-sm mt-1">Try adjusting your filters or search term</p>
+      {fees.length === 0 && (<div className="flex flex-col items-center justify-center p-12 bg-white rounded-2xl border border-slate-200/70">
+          <CreditCard className="w-12 h-12 text-slate-300 mb-3"/>
+          <p className="text-base font-bold text-slate-900">No records found</p>
+          <p className="text-slate-500 text-xs mt-1">Try adjusting your search or record a new payment</p>
         </div>)}
     </div>);
 };

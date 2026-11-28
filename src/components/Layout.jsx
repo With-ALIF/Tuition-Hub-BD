@@ -26,7 +26,7 @@ export default function Layout({ children }) {
       </main>
 
       <nav aria-label="Mobile Navigation" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
-        <div className="grid grid-cols-6 gap-0.5">
+        <div className="grid grid-cols-5 gap-0.5">
           {navItems.map((item) => {
             const isActive = pathname === item.path || pathname.startsWith(`${item.path}/`);
             return (<Link key={item.path} href={item.path} aria-label={item.label} title={item.label} className={cn("flex items-center justify-center py-2.5 rounded-xl transition-colors", isActive

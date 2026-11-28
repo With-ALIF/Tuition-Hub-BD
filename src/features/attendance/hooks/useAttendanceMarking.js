@@ -228,7 +228,7 @@ export const useAttendanceMarking = (date) => {
                 const { data: { user } } = await supabase.auth.getUser();
                 if (user) {
                     const [{ data: allAttendance }, { data: allFees }] = await Promise.all([
-                        supabase.from("attendance").select("*").eq("user_id", user.id),
+                        supabase.from("tution_attendance").select("*").eq("user_id", user.id),
                         supabase.from("fees").select("*").eq("user_id", user.id)
                     ]);
                     const currentFees = allFees || [];
@@ -250,6 +250,7 @@ export const useAttendanceMarking = (date) => {
                         }
                         try {
                             await notifyAttendance({
+                                studentId: student.id,
                                 studentName: student.name,
                                 studentTelegramChatId: student.telegram_chat_id,
                                 status: 'caught_up',

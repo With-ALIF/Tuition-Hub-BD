@@ -1,7 +1,6 @@
 import { useState, useEffect, useContext, useCallback } from "react";
 import { ToastContext } from "../../../context/ToastContext";
 import { studentService } from "../services/studentService";
-import { routineService } from "../../routine/services/routineService";
 import { notifyStudentAdmission } from "../../../utils/telegramService";
 import { supabase } from "../../../lib/supabase";
 export const useStudents = () => {
@@ -25,13 +24,7 @@ export const useStudents = () => {
     }, [showToast]);
     const addStudent = async (student) => {
         try {
-            const studentId = await studentService.addStudent(student);
-            try {
-                await routineService.syncRoutineFromStudent(student, studentId);
-            }
-            catch (routineErr) {
-                console.error("Failed to sync routine:", routineErr);
-            }
+            await studentService.addStudent(student);
             showToast("Student added successfully!");
             fetchStudents();
             try {
@@ -58,12 +51,6 @@ export const useStudents = () => {
     const updateStudent = async (student) => {
         try {
             await studentService.updateStudent(student);
-            try {
-                await routineService.syncRoutineFromStudent(student, student.id);
-            }
-            catch (routineErr) {
-                console.error("Failed to sync routine:", routineErr);
-            }
             showToast("Student updated successfully!");
             fetchStudents();
             return true;
@@ -89,17 +76,27 @@ export const useStudents = () => {
     };
     useEffect(() => {
         let isActive = true;
+        let loadedUserId = null;
+        const loadForUser = (userId) => {
+            if (!isActive || loadedUserId === userId)
+                return;
+            loadedUserId = userId;
+            fetchStudents();
+        };
         const { data: { subscription: authListener } } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === "TOKEN_REFRESHED")
+                return;
             if (session?.user && isActive) {
-                fetchStudents();
+                loadForUser(session.user.id);
             }
             else if (!session && isActive) {
+                loadedUserId = null;
                 setStudents([]);
             }
         });
         supabase.auth.getSession().then(({ data: { session } }) => {
             if (session?.user && isActive) {
-                fetchStudents();
+                loadForUser(session.user.id);
             }
         });
         return () => {

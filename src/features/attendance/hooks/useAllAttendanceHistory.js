@@ -13,7 +13,7 @@ export const useAllAttendanceHistory = (activeTab) => {
                 if (!user)
                     return;
                 const { data, error } = await supabase
-                    .from("attendance")
+                    .from("tution_attendance")
                     .select("*")
                     .eq("user_id", user.id)
                     .order("date", { ascending: false });

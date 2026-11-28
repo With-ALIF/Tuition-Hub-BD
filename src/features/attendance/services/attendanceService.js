@@ -4,7 +4,7 @@ export const fetchDailyAttendance = async (date, shift) => {
     if (!user)
         return {};
     let query = supabase
-        .from("attendance")
+        .from("tution_attendance")
         .select("*")
         .eq("user_id", user.id);
     if (shift) {
@@ -33,7 +33,7 @@ export const saveAttendance = async (studentId, date, shift, status) => {
         return;
     if (status === 'cleared') {
         const { error } = await supabase
-            .from("attendance")
+            .from("tution_attendance")
             .delete()
             .eq("student_id", studentId)
             .eq("date", date)
@@ -48,7 +48,7 @@ export const saveAttendance = async (studentId, date, shift, status) => {
         // If the user hasn't added the constraint yet, this might create duplicates,
         // but it's better than crashing on invalid UUID.
         const { error } = await supabase
-            .from("attendance")
+            .from("tution_attendance")
             .upsert({
             student_id: studentId,
             user_id: user.id,
@@ -63,7 +63,7 @@ export const saveAttendance = async (studentId, date, shift, status) => {
         if (error && error.code === '42703') { // column does not exist or similar error if onConflict is unsupported without index
             // try simple insert if they don't have the index yet
             const { error: insertError } = await supabase
-                .from("attendance")
+                .from("tution_attendance")
                 .insert({
                 student_id: studentId,
                 user_id: user.id,
@@ -93,10 +93,10 @@ export const markAsCaughtUp = async (studentIds, originalDate, caughtUpDate, shi
         created_at: new Date().toISOString()
     }));
     const { error } = await supabase
-        .from("attendance")
+        .from("tution_attendance")
         .upsert(records, { onConflict: 'student_id,date,shift' });
     if (error && error.code === '42703') {
-        const { error: insertError } = await supabase.from("attendance").insert(records);
+        const { error: insertError } = await supabase.from("tution_attendance").insert(records);
         if (insertError)
             throw insertError;
     }

@@ -13,7 +13,7 @@ export const fetchStudentData = async (idOrSlug) => {
 
   if (UUID_REGEX.test(idOrSlug)) {
     const { data, error } = await supabase
-      .from("students")
+      .from("tution_students")
       .select("*")
       .eq("id", idOrSlug)
       .eq("user_id", user.id)
@@ -22,7 +22,7 @@ export const fetchStudentData = async (idOrSlug) => {
   } else {
     const normalizedSlug = encodeURIComponent(decodeURIComponent(idOrSlug).trim().toLowerCase());
     const { data: allStudents, error } = await supabase
-      .from("students")
+      .from("tution_students")
       .select("*")
       .eq("user_id", user.id);
 
@@ -44,7 +44,7 @@ export const fetchStudentData = async (idOrSlug) => {
   }
 
   const { data: attendance, error: attendanceError } = await supabase
-    .from("attendance")
+    .from("tution_attendance")
     .select("*")
     .eq("user_id", user.id)
     .eq("student_id", student.id)

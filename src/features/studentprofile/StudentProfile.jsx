@@ -10,14 +10,13 @@ import { ProfileRoutine } from "./components/ProfileRoutine";
 import { AttendanceProgress } from "./components/AttendanceProgress";
 import { AttendanceList } from "./components/AttendanceList";
 import { PaymentList } from "./components/PaymentList";
-import { useRoutine } from "../routine/hooks/useRoutine";
+import { buildRoutinesFromStudents } from "../../utils/studentRoutines";
 export default function StudentProfile() {
     const params = useParams();
     const id = typeof params?.id === "string" ? params.id : params?.id?.[0];
-    const { student, attendance, fees, loading: profileLoading } = useStudentProfile(id);
-    const { routines, loading: routineLoading } = useRoutine();
+    const { student, attendance, fees, loading } = useStudentProfile(id);
     const { downloadPDF, downloadAttendancePDF, downloadRunningMonthReportPDF } = usePDF();
-    const loading = profileLoading || routineLoading;
+    const routines = React.useMemo(() => (student ? buildRoutinesFromStudents([student]) : []), [student]);
     if (loading)
         return <div className="p-8 text-center text-slate-500">Loading profile...</div>;
     if (!student)

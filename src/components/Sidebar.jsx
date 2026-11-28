@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, CalendarCheck, CreditCard, User as UserIcon, LogOut, LogIn, CalendarDays, } from "lucide-react";
+import { LayoutDashboard, Users, CalendarCheck, CreditCard, User as UserIcon, LogOut, LogIn, } from "lucide-react";
 import { cn } from "../lib/utils";
 import { supabase } from "../lib/supabase";
 import Logo from "./Logo";
@@ -11,7 +11,6 @@ export const navItems = [
     { icon: LayoutDashboard, label: "Dashboard", shortLabel: "Home", path: "/dashboard" },
     { icon: Users, label: "Students", shortLabel: "Students", path: "/students" },
     { icon: CalendarCheck, label: "Attendance", shortLabel: "Attend", path: "/attendance" },
-    { icon: CalendarDays, label: "Routine", shortLabel: "Routine", path: "/routine" },
     { icon: CreditCard, label: "Tuition Fees", shortLabel: "Fees", path: "/fees" },
     { icon: UserIcon, label: "Profile", shortLabel: "Profile", path: "/profile" },
 ];

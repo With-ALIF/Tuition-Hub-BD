@@ -3,7 +3,7 @@ import { useDashboard } from "@/src/features/dashboard/hooks/useDashboard";
 import { StatsCards } from "./components/StatsCards";
 import { RecentAttendance } from "./components/RecentAttendance";
 import { DueFees } from "./components/DueFees";
-import { UpcomingClasses } from "../routine/components/UpcomingClasses";
+import { UpcomingClasses } from "./components/UpcomingClasses";
 export default function DashboardPage() {
     const { stats, loading } = useDashboard();
     if (loading) {
@@ -37,7 +37,7 @@ export default function DashboardPage() {
           <div className="lg:flex-1 lg:min-h-0">
             <UpcomingClasses />
           </div>
-          <div className="lg:flex-1 lg:min-h-0">
+          <div className="lg:shrink-0 lg:max-h-40">
             <DueFees fees={stats?.upcomingFees || []}/>
           </div>
         </div>

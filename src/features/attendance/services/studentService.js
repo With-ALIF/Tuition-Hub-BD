@@ -4,9 +4,11 @@ export const fetchStudents = async () => {
     if (!user)
         return [];
     const { data, error } = await supabase
-        .from("students")
+        .from("tution_students")
         .select("*")
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true });
     if (error)
         throw error;
     if (!data)

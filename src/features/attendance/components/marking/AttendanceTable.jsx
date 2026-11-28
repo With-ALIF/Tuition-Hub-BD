@@ -34,12 +34,17 @@ export const AttendanceTable = ({ students, records, sessions, onStatusChange })
             key={`${routine.id}_${routineTime}`}
             className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-4"
           >
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-1.5 h-5 rounded-full bg-indigo-500 shrink-0" />
-                <h5 className="text-sm sm:text-[15px] font-bold text-slate-900 truncate">
-                  {routine.className} • {routineTime} • {routine.subject || "Class"}
-                </h5>
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div className="w-1.5 h-5 mt-0.5 rounded-full bg-indigo-500 shrink-0" />
+                <div className="min-w-0">
+                  <h5 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug break-words">
+                    {routine.className}
+                  </h5>
+                  <p className="text-xs font-medium text-slate-500 mt-0.5">
+                    {routineTime} • {routine.subject || "Class"}
+                  </p>
+                </div>
               </div>
               <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">
                 {batchStudents.length} {batchStudents.length === 1 ? "student" : "students"}

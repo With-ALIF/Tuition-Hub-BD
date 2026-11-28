@@ -46,22 +46,22 @@ export const CalendarView = ({ records, students = [], fallbackStudent }) => {
             <h2 className="text-sm sm:text-base font-bold text-slate-900">
               {format(currentMonth, "MMMM yyyy")}
             </h2>
-            <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl">
+            <div className="flex items-center gap-1 bg-indigo-50/80 p-1 rounded-xl border border-indigo-100">
               <button
                 type="button"
                 onClick={handlePrevMonth}
                 aria-label="Previous month"
-                className="p-1.5 hover:bg-white rounded-lg transition-all shadow-xs active:scale-95 cursor-pointer"
+                className="p-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all shadow-xs active:scale-95 cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4 text-slate-600" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={handleNextMonth}
                 aria-label="Next month"
-                className="p-1.5 hover:bg-white rounded-lg transition-all shadow-xs active:scale-95 cursor-pointer"
+                className="p-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all shadow-xs active:scale-95 cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4 text-slate-600" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
