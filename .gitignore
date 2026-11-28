@@ -1,4 +1,6 @@
 node_modules/
+.next/
+next-env.d.ts
 build/
 dist/
 coverage/
@@ -6,3 +8,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Lock files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+*.lock

@@ -1,19 +1,27 @@
 {
-  "short_name": "Tuition Hub",
-  "name": "Tuition Hub - Student Management",
+  "short_name": "Tuition BD",
+  "name": "Tuition BD - Student Management",
   "icons": [
     {
-      "src": "https://i.postimg.cc/BbtKrYNg/IMG-20260618-092615.png",
-      "type": "image/png",
-      "sizes": "192x192"
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
     },
     {
-      "src": "https://i.postimg.cc/BbtKrYNg/IMG-20260618-092615.png",
+      "src": "/icon-192.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
   "theme_color": "#4f46e5",
   "background_color": "#ffffff"

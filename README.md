@@ -1,45 +1,51 @@
-# TutorFlow - Tuition Hub BD
+# Tuition BD (Tuition Hub BD)
 
-TutorFlow is a comprehensive platform designed to manage tuition hubs efficiently. It streamlines the process of tracking students, attendance, fees, and overall hub management.
-
-## Why TutorFlow?
-
-Managing a tuition hub involves keeping track of many students, their attendance records, and fee payments. Manual tracking is often prone to errors and time-consuming. TutorFlow provides a centralized, digital solution to automate these tasks, allowing tutors to focus more on teaching and less on administrative work.
-
-## Target Audience
-
-- **Tuition Center Owners:** To manage multiple batches, teachers, and students.
-- **Individual Tutors:** To keep track of their students' progress and payments.
-- **Educational Institutions:** As a lightweight management system.
+Tuition BD is a smart tuition management web application built with **Next.js (App Router)**, **JavaScript (JSX)**, **Tailwind CSS**, and **Supabase**. It streamlines tracking students, daily attendance, class routines, tuition fees, and real-time Telegram notifications.
 
 ## Features
 
-- **Student Management:** Keep track of student profiles, classes, and contact information.
-- **Attendance Tracking:** Easily mark daily attendance and view historical data.
-- **Fee Management:** Monitor pending fees and payment history.
-- **Dashboard:** Get an overview of hub statistics and recent activities.
-
-## Future Roadmap
-
-- **Parent Portal:** Allow parents to view their child's attendance and fee status.
-- **Automated Notifications:** Send SMS/Email alerts for pending fees or attendance updates.
-- **Performance Reports:** Generate detailed progress reports for students.
-- **Teacher Management:** Assign teachers to specific batches and track their schedules.
+- **Dashboard Overview:** Live summary of total students, monthly income, due fees, today's/tomorrow's class routines, and recent attendance activity.
+- **Student Management:** Add, edit, filter, and manage student profiles with detailed individual records (`/students/[id]`) and PDF report exports (`jspdf`).
+- **Attendance Tracking:** Daily batch/session attendance marking, catch-up tracking, calendar/history views, and attendance reports.
+- **Class Routine:** Weekly class schedule management and upcoming class tracking.
+- **Fee Management:** Monitor monthly tuition fees, pending dues, payment history, and receipts.
+- **Authentication & Profile:** Email/password and Google OAuth sign-in via Supabase, password management, and Telegram Bot (`@alifhub_bot`) notification integration.
 
 ## Tech Stack
 
-- **Frontend:** React, TypeScript, Tailwind CSS, Vite
-- **Backend/Database:** Supabase (PostgreSQL, Authentication)
-- **State Management:** React Hooks
-- **Animations:** Motion (framer-motion)
-- **Utilities:** date-fns, lucide-react
+- **Framework:** Next.js 16 (App Router)
+- **Language:** JavaScript (ES2022 / JSX)
+- **UI & Styling:** React 19, Tailwind CSS v4, Lucide React, Motion
+- **Backend & Auth:** Supabase (`@supabase/supabase-js`)
+- **PDF & Utilities:** `jspdf`, `jspdf-autotable`, `date-fns`, `clsx`, `tailwind-merge`
+
+## Project Structure
+
+```yaml
+Tuition-Hub-BD/
+├── public/                 # Static icons, manifest.json, og-image, robots, sitemap
+├── src/
+│   ├── app/                # Next.js App Router pages, layouts, and metadata icons
+│   │   ├── (app)/          # Authenticated app shell (dashboard, students, attendance, routine, fees, profile)
+│   │   └── login/          # Login & Sign Up page (Email + Google OAuth)
+│   ├── components/         # Shared UI components (Layout, Sidebar, Logo, AppProviders, SyncStatus)
+│   ├── context/            # React contexts (ToastContext)
+│   ├── features/           # Feature modules (auth, dashboard, students, studentprofile, attendance, routine, fees, profile)
+│   ├── hooks/              # Shared custom hooks (useUser)
+│   ├── lib/                # Supabase client & utility helpers
+│   └── utils/              # Date helpers & Telegram notification services
+├── jsconfig.json           # Path alias configuration (@/*)
+├── next.config.mjs         # Next.js configuration
+├── postcss.config.mjs      # Tailwind CSS v4 PostCSS plugin configuration
+└── package.json            # Dependencies and scripts
+```
 
 ## Getting Started
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/With-ALIF/tutorflow.git
-   cd tutorflow
+   git clone https://github.com/With-ALIF/Tuition-Hub-BD.git
+   cd Tuition-Hub-BD
    ```
 
 2. **Install dependencies:**
@@ -48,10 +54,13 @@ Managing a tuition hub involves keeping track of many students, their attendance
    ```
 
 3. **Configure Environment Variables:**
-   Create a `.env` file based on `.env.example` and add your Supabase configuration:
+   Copy `.env.example` to `.env` and fill in your credentials:
    ```env
-   VITE_SUPABASE_URL=your_supabase_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   SUPABASE_URL=your_supabase_url
+   SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+   VITE_TELEGRAM_BOT_TOKEN=your_telegram_bot_token
    ```
 
 4. **Run the development server:**
@@ -59,9 +68,11 @@ Managing a tuition hub involves keeping track of many students, their attendance
    npm run dev
    ```
 
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+5. **Build for production:**
+   ```bash
+   npm run build
+   npm start
+   ```
 
 ## License
 
