@@ -1,54 +1,83 @@
 import React from "react";
-import { CheckCircle2, XCircle, ArrowLeftRight } from "lucide-react";
+import { Check, X, ArrowLeftRight } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { cn } from "../../../../lib/utils";
+
 export const RecordCard = ({ record }) => {
-    const isCaughtUp = record.status === 'caught_up';
-    let caughtUpLabel = "";
-    if (isCaughtUp && record.shift && record.shift.startsWith("CaughtUp_")) {
-        try {
-            const parts = record.shift.split('_');
-            const dateStr = parts[1];
-            const timeShift = parts[2] || "Morning";
-            caughtUpLabel = `Makeup for ${dateStr} (${timeShift})`;
-        }
-        catch (e) {
-            caughtUpLabel = "Taken elsewhere";
-        }
+  const isCaughtUp = record.status === "caught_up";
+  const isPresent = record.status === "present";
+
+  let caughtUpLabel = "";
+  if (isCaughtUp && record.shift && record.shift.startsWith("CaughtUp_")) {
+    try {
+      const parts = record.shift.split("_");
+      const dateStr = parts[1];
+      const timeShift = parts[2] || "Morning";
+      caughtUpLabel = `Makeup for ${dateStr} (${timeShift})`;
+    } catch {
+      caughtUpLabel = "Taken elsewhere";
     }
-    return (<div className={cn("flex items-center justify-between p-5 rounded-2xl border-2 transition-all hover:scale-[1.02]", isCaughtUp
-            ? "bg-orange-50/30 border-orange-100/50"
-            : record.status === 'present'
-                ? "bg-emerald-50/30 border-emerald-100/50"
-                : "bg-red-50/30 border-red-100/50")}>
-      <div className="flex items-center gap-4">
-        <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm", isCaughtUp
-            ? "bg-orange-500 text-white"
-            : record.status === 'present'
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between px-3.5 py-2.5 rounded-xl border transition-all",
+        isCaughtUp
+          ? "bg-amber-50/50 border-amber-200/70"
+          : isPresent
+            ? "bg-emerald-50/50 border-emerald-200/70"
+            : "bg-red-50/50 border-red-200/70"
+      )}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <div
+          className={cn(
+            "w-9 h-9 rounded-xl flex items-center justify-center shrink-0",
+            isCaughtUp
+              ? "bg-amber-500 text-white"
+              : isPresent
                 ? "bg-emerald-500 text-white"
-                : "bg-red-500 text-white")}>
-          {isCaughtUp ? (<ArrowLeftRight className="w-6 h-6"/>) : record.status === 'present' ? (<CheckCircle2 className="w-6 h-6"/>) : (<XCircle className="w-6 h-6"/>)}
+                : "bg-red-500 text-white"
+          )}
+        >
+          {isCaughtUp ? (
+            <ArrowLeftRight className="w-4 h-4" />
+          ) : isPresent ? (
+            <Check className="w-4 h-4 stroke-[2.5]" />
+          ) : (
+            <X className="w-4 h-4 stroke-[2.5]" />
+          )}
         </div>
-        <div>
-          <p className="text-sm font-bold text-slate-900">
+        <div className="min-w-0">
+          <p className="text-xs sm:text-[13px] font-bold text-slate-900 truncate">
             {format(parseISO(record.date), "MMMM d, yyyy")}
           </p>
-          <div className="flex flex-col gap-0.5 mt-0.5">
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+          <div className="flex flex-col">
+            <span className="text-xs text-slate-500">
               {format(parseISO(record.date), "EEEE")}
             </span>
-            {caughtUpLabel && (<span className="text-[10px] text-orange-600 font-extrabold uppercase tracking-wider">
+            {caughtUpLabel && (
+              <span className="text-[11px] text-amber-700 font-medium truncate">
                 {caughtUpLabel}
-              </span>)}
+              </span>
+            )}
           </div>
         </div>
       </div>
-      <span className={cn("px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest", isCaughtUp
-            ? "text-orange-600"
-            : record.status === 'present'
-                ? "text-emerald-600"
-                : "text-red-600")}>
-        {isCaughtUp ? "CAUGHT UP" : record.status}
+
+      <span
+        className={cn(
+          "px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0",
+          isCaughtUp
+            ? "bg-amber-100/80 text-amber-700"
+            : isPresent
+              ? "bg-emerald-100/80 text-emerald-700"
+              : "bg-red-100/80 text-red-700"
+        )}
+      >
+        {isCaughtUp ? "Caught Up" : isPresent ? "Present" : "Absent"}
       </span>
-    </div>);
+    </div>
+  );
 };

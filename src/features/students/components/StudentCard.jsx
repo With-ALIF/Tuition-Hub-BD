@@ -1,90 +1,126 @@
 import React from "react";
 import Link from "next/link";
-import { Phone, BookOpen, Edit2, Trash2, Calendar, DollarSign, Layers } from "lucide-react";
-import { cn } from "../../../lib/utils";
+import {
+  Phone,
+  BookOpen,
+  Edit2,
+  Trash2,
+  Calendar,
+  Layers,
+} from "lucide-react";
+import { cn, toStudentSlug } from "../../../lib/utils";
+
 export const StudentCard = ({ student, onEdit, onDelete }) => {
-    const perLecture = Math.round(student.monthly_fee / (student.lectures_per_month || 12));
-    return (<div className="bg-white rounded-3xl border border-slate-200/60 p-5 shadow-sm transition-all group flex flex-col h-full">
+  const isFinished = student.status === "finished";
+  const profileUrl = `/students/${toStudentSlug(student.name) || student.id}`;
 
-      <div className="flex items-start gap-4 mb-5">
-        <Link href={`/students/${student.id}`} className="shrink-0">
-          {student.photo ? (<img src={student.photo} alt={student.name} className="w-16 h-16 rounded-2xl object-cover ring-4 ring-slate-50 transition-transform" referrerPolicy="no-referrer"/>) : (<div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-2xl ring-4 ring-slate-50 transition-transform">
-              {student.name.charAt(0)}
-            </div>)}
-        </Link>
-        <div className="flex-1 min-w-0">
-          <Link href={`/students/${student.id}`}>
-            <h3 className="font-bold text-slate-900 transition-colors truncate text-lg">
-              {student.name}
-            </h3>
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm hover:shadow-md hover:border-indigo-100 transition-all group flex flex-col h-full">
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <Link href={profileUrl} className="shrink-0">
+            {student.photo ? (
+              <img
+                src={student.photo}
+                alt={student.name}
+                className="w-12 h-12 rounded-xl object-cover ring-2 ring-slate-100"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg ring-2 ring-slate-100">
+                {student.name.charAt(0)}
+              </div>
+            )}
           </Link>
-          <div className="flex items-center gap-2 mt-1">
-            <span className={cn("px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider", student.status === 'finished'
-            ? "bg-amber-100 text-amber-600"
-            : "bg-indigo-100 text-indigo-600")}>
-              {student.status === 'finished' ? 'Finished' : (student.status || 'Active')}
-            </span>
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-              ID: {student.id.slice(0, 8)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Details Grid */}
-      <div className="grid grid-cols-2 gap-4 flex-1">
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 text-slate-600">
-            <BookOpen className="w-3.5 h-3.5 text-slate-400"/>
-            <div className="flex flex-col">
-              <span className="text-sm font-bold text-slate-700">
-                {student.class}
+          <div className="min-w-0">
+            <Link href={profileUrl} className="group/name block max-w-full">
+              <h3 className="font-bold text-slate-900 group-hover/name:text-indigo-600 transition-colors truncate text-base">
+                {student.name}
+              </h3>
+            </Link>
+            <div className="flex items-center gap-2 mt-1">
+              <span
+                className={cn(
+                  "px-2 py-0.5 rounded-full text-[11px] font-semibold",
+                  isFinished
+                    ? "bg-amber-50 text-amber-700 border border-amber-200/70"
+                    : "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
+                )}
+              >
+                {isFinished ? "Finished" : "Active"}
               </span>
-              {student.batch && student.batch !== student.class && (<span className="text-[9px] text-indigo-500 font-bold uppercase">{student.batch}</span>)}
+              <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                <Calendar className="w-3 h-3" />
+                {new Date(student.join_date).toLocaleDateString("en-US", {
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
             </div>
-          </div>
-          <div className="flex items-center gap-2 text-slate-600">
-            <Calendar className="w-3.5 h-3.5 text-slate-400"/>
-            <span className="text-xs font-medium">
-              {new Date(student.join_date).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
-            </span>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 text-slate-600">
-            <DollarSign className="w-3.5 h-3.5 text-slate-400"/>
-            <div className="flex flex-col">
-              <span className="text-xs font-bold text-slate-900">৳{student.monthly_fee}</span>
-              <span className="text-[9px] font-bold text-indigo-500">৳{perLecture}/lec</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 text-slate-600">
-            <Layers className="w-3.5 h-3.5 text-slate-400"/>
-            <span className="text-xs font-medium">{student.lectures_per_month || 12} Lect/m</span>
           </div>
         </div>
       </div>
 
-      {/* Action Footer */}
-      <div className="mt-6 pt-4 border-t border-slate-50 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-            <Phone className="w-4 h-4"/>
+      <div className="grid grid-cols-2 gap-3 bg-slate-50/70 rounded-xl p-3.5 border border-slate-100 flex-1">
+        <div className="min-w-0 pr-2 border-r border-slate-200/70 flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+            <span className="truncate">Class &amp; Subject</span>
           </div>
-          <a href={`https://wa.me/${student.phone.replace(/[^0-9]/g, '').replace(/^0/, '880')}`} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-slate-700 hover:text-indigo-600 transition-colors">
-            {student.phone}
-          </a>
+          <div>
+            <p className="text-xs font-bold text-slate-900 leading-snug break-words">{student.class}</p>
+            <p className="text-[11px] text-slate-500 leading-snug break-words mt-0.5">
+              {student.subject || (student.batch && student.batch !== student.class ? student.batch : "General")}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          <button onClick={() => onEdit(student)} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all">
-            <Edit2 className="w-4 h-4"/>
+        <div className="min-w-0 pl-1 flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-1.5">
+            <Layers className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <span className="truncate">Monthly Fee</span>
+          </div>
+          <div>
+            <p className="text-sm font-bold text-slate-900 leading-tight">
+              ৳{student.monthly_fee}
+              <span className="text-[11px] font-normal text-slate-400"> /mo</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+        <a
+          href={`https://wa.me/${student.phone.replace(/[^0-9]/g, "").replace(/^0/, "880")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-600 transition-colors min-w-0"
+        >
+          <span className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+            <Phone className="w-3.5 h-3.5" />
+          </span>
+          <span className="truncate">{student.phone}</span>
+        </a>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onEdit(student)}
+            aria-label={`Edit ${student.name}`}
+            className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all cursor-pointer"
+          >
+            <Edit2 className="w-4 h-4" />
           </button>
-          <button onClick={() => onDelete(student.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
-            <Trash2 className="w-4 h-4"/>
+          <button
+            type="button"
+            onClick={() => onDelete(student.id)}
+            aria-label={`Delete ${student.name}`}
+            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
           </button>
         </div>
       </div>
-    </div>);
+    </div>
+  );
 };

@@ -31,16 +31,12 @@ export default function StudentProfile() {
         
         <ProfileRoutine routines={routines} studentClass={student.class}/>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="space-y-4">
-            <AttendanceProgress {...stats} onDownload={() => downloadAttendancePDF(student, presentsOnly)} onDownloadRunning={() => downloadRunningMonthReportPDF(student, presentsOnly, routines)}/>
-            <AttendanceList attendance={presentsOnly} onDownload={() => downloadAttendancePDF(student, presentsOnly)}/>
-          </div>
-          
-          <div className="space-y-4">
-            <PaymentList fees={fees}/>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          <AttendanceProgress {...stats} onDownload={() => downloadAttendancePDF(student, presentsOnly)} onDownloadRunning={() => downloadRunningMonthReportPDF(student, presentsOnly, routines)}/>
+          <PaymentList fees={fees}/>
         </div>
+
+        <AttendanceList attendance={presentsOnly} onDownload={() => downloadAttendancePDF(student, presentsOnly)}/>
       </div>
     </div>);
 }

@@ -1,32 +1,59 @@
 import React from "react";
-import { Users } from "lucide-react";
+import { Upload, Users } from "lucide-react";
 import { cn } from "../../../../lib/utils";
+
 export const EditPhotoSection = ({ editingStudent, onChange }) => {
-    const handlePhotoUpload = (e) => {
-        const file = e.target.files?.[0];
-        if (!file)
-            return;
-        const reader = new FileReader();
-        reader.onloadend = () => onChange({ photo: reader.result });
-        reader.readAsDataURL(file);
-    };
-    return (<div className="flex flex-col items-center gap-4 mb-2">
-      {editingStudent.photo ? (<img src={editingStudent.photo} alt="Preview" className={cn("w-24 h-24 rounded-full object-cover border-4 transition-colors", editingStudent.status === 'finished'
-                ? "border-amber-100"
-                : "border-indigo-100")} referrerPolicy="no-referrer"/>) : (<div className="w-24 h-24 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 border-4 border-slate-50">
-          <Users className="w-8 h-8"/>
-        </div>)}
-      <div className="flex flex-col w-full gap-3">
-        <label className="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-center">
-          Upload Photo
-          <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload}/>
-        </label>
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-            <span className="text-[10px] font-bold text-slate-400">URL</span>
-          </div>
-          <input type="text" placeholder="Or paste photo URL here..." className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/10 text-xs" value={editingStudent.photo?.startsWith('data:') ? '' : editingStudent.photo || ''} onChange={e => onChange({ photo: e.target.value })}/>
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => onChange({ photo: reader.result });
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="flex items-center gap-4 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100">
+      {editingStudent.photo ? (
+        <img
+          src={editingStudent.photo}
+          alt="Preview"
+          className={cn(
+            "w-16 h-16 rounded-2xl object-cover border-2 transition-colors shrink-0",
+            editingStudent.status === "finished" ? "border-amber-200" : "border-indigo-100"
+          )}
+          referrerPolicy="no-referrer"
+        />
+      ) : (
+        <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+          <Users className="w-6 h-6" />
         </div>
+      )}
+
+      <div className="flex-1 min-w-0 space-y-2">
+        <div className="flex items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors">
+            <Upload className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Upload Photo</span>
+            <input type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
+          </label>
+          {editingStudent.photo && (
+            <button
+              type="button"
+              onClick={() => onChange({ photo: "" })}
+              className="text-xs text-red-500 hover:text-red-600 font-medium cursor-pointer"
+            >
+              Remove
+            </button>
+          )}
+        </div>
+        <input
+          type="text"
+          placeholder="Or paste photo URL here..."
+          className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-xs text-slate-700"
+          value={editingStudent.photo?.startsWith("data:") ? "" : editingStudent.photo || ""}
+          onChange={(e) => onChange({ photo: e.target.value })}
+        />
       </div>
-    </div>);
+    </div>
+  );
 };

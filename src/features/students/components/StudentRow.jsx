@@ -1,11 +1,12 @@
 import React from "react";
 import Link from "next/link";
 import { Phone, BookOpen, Edit2, Trash2 } from "lucide-react";
-import { cn } from "../../../lib/utils";
+import { cn, toStudentSlug } from "../../../lib/utils";
 export const StudentRow = ({ student, onEdit, onDelete }) => {
+    const profileUrl = `/students/${toStudentSlug(student.name) || student.id}`;
     return (<tr className="hover:bg-slate-50/50 transition-colors group">
       <td className="px-6 py-4">
-        <Link href={`/students/${student.id}`} className="flex items-center gap-4">
+        <Link href={profileUrl} className="flex items-center gap-4">
           {student.photo ? (<img src={student.photo} alt={student.name} className="w-12 h-12 rounded-2xl object-cover transition-transform group-hover:scale-110" referrerPolicy="no-referrer"/>) : (<div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg transition-transform group-hover:scale-110">
               {student.name.charAt(0)}
             </div>)}

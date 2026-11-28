@@ -1,15 +1,15 @@
 import React from "react";
 import { motion } from "motion/react";
 import { Clock, Download } from "lucide-react";
-export const AttendanceProgress = ({ progressPercentage, monthsCompleted, lecturesPerMonth, currentCycleAttendance, totalPresent, onDownload, onDownloadRunning, }) => (<div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+export const AttendanceProgress = ({ progressPercentage, monthsCompleted, lecturesPerMonth, currentCycleAttendance, totalPresent, onDownload, onDownloadRunning, }) => (<div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 h-full flex flex-col justify-between">
     <div className="flex items-center justify-between gap-4 mb-4">
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-9 h-9 shrink-0 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
           <Clock className="w-4 h-4"/>
         </div>
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-slate-900 truncate">Attendance progress</h3>
-          <p className="text-xs text-slate-400 truncate">Current academic cycle tracking</p>
+          <h3 className="text-sm font-bold text-slate-900">Attendance progress</h3>
+          <p className="text-xs text-slate-400 leading-snug">Current academic cycle tracking</p>
         </div>
       </div>
 
@@ -24,11 +24,13 @@ export const AttendanceProgress = ({ progressPercentage, monthsCompleted, lectur
     <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mb-5">
       <button onClick={onDownload} className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-[11px] sm:text-xs font-semibold transition-all active:scale-95 whitespace-nowrap cursor-pointer" title="Download full cumulative attendance ledger">
         <Download className="w-3.5 h-3.5 shrink-0"/>
-        <span className="truncate">Download full history</span>
+        <span className="sm:hidden">Full history</span>
+        <span className="hidden sm:inline">Download full history</span>
       </button>
       <button onClick={onDownloadRunning} className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[11px] sm:text-xs font-semibold transition-all shadow-xs active:scale-95 whitespace-nowrap cursor-pointer" title="Download running cycle progress report with routine days">
         <Download className="w-3.5 h-3.5 shrink-0"/>
-        <span className="truncate">Download active month</span>
+        <span className="sm:hidden">Active month</span>
+        <span className="hidden sm:inline">Download active month</span>
       </button>
     </div>
 

@@ -1,13 +1,24 @@
 import React from "react";
 import { UserPlus } from "lucide-react";
+
 export const StudentsHeader = ({ onAddClick }) => {
-    return (<header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+  return (
+    <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl min-[400px]:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight whitespace-nowrap">Student Management</h1>
+        <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
+          Student Management
+        </h1>
+        <p className="text-slate-500 mt-0.5 text-xs md:text-sm">
+          Manage your active and previous students, schedules, and monthly fees.
+        </p>
       </div>
-      <button onClick={onAddClick} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-xl shadow-indigo-500/20 active:scale-95 w-full md:w-auto">
-        <UserPlus className="w-5 h-5"/>
+      <button
+        onClick={onAddClick}
+        className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 w-full sm:w-auto cursor-pointer"
+      >
+        <UserPlus className="w-4 h-4" />
         <span>Add New Student</span>
       </button>
-    </header>);
+    </header>
+  );
 };

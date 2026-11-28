@@ -23,11 +23,10 @@ export const signUpWithEmail = async (email, password, fullName) => {
     return data;
 };
 export const loginWithGoogle = async () => {
-    const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/` : undefined;
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-            redirectTo,
+            redirectTo: "https://tuition.mnr.bd/dashboard",
         },
     });
     if (error)

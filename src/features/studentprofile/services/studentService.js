@@ -1,32 +1,65 @@
 import { supabase } from "../../../lib/supabase";
-export const fetchStudentData = async (id) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!id || !user)
-        throw new Error("User not authenticated");
-    const { data: student, error: studentError } = await supabase
-        .from("students")
-        .select("*")
-        .eq("id", id)
-        .eq("user_id", user.id)
-        .single();
-    if (studentError || !student) {
-        return null;
+import { toStudentSlug } from "../../../lib/utils";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const fetchStudentData = async (idOrSlug) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!idOrSlug || !user) throw new Error("User not authenticated");
+
+  let student = null;
+
+  if (UUID_REGEX.test(idOrSlug)) {
+    const { data, error } = await supabase
+      .from("students")
+      .select("*")
+      .eq("id", idOrSlug)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (!error && data) student = data;
+  } else {
+    const normalizedSlug = encodeURIComponent(decodeURIComponent(idOrSlug).trim().toLowerCase());
+    const { data: allStudents, error } = await supabase
+      .from("students")
+      .select("*")
+      .eq("user_id", user.id);
+
+    if (!error && allStudents) {
+      student =
+        allStudents.find((s) => toStudentSlug(s.name) === normalizedSlug) ||
+        allStudents.find(
+          (s) =>
+            String(s.name || "")
+              .trim()
+              .toLowerCase() === decodeURIComponent(idOrSlug).trim().toLowerCase()
+        ) ||
+        null;
     }
-    const { data: attendance, error: attendanceError } = await supabase
-        .from("attendance")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("student_id", id)
-        .order("date", { ascending: false });
-    if (attendanceError)
-        throw attendanceError;
-    const { data: fees, error: feesError } = await supabase
-        .from("fees")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("student_id", id)
-        .order("payment_date", { ascending: false });
-    if (feesError)
-        throw feesError;
-    return { student, attendance, fees };
+  }
+
+  if (!student) {
+    return null;
+  }
+
+  const { data: attendance, error: attendanceError } = await supabase
+    .from("attendance")
+    .select("*")
+    .eq("user_id", user.id)
+    .eq("student_id", student.id)
+    .order("date", { ascending: false });
+
+  if (attendanceError) throw attendanceError;
+
+  const { data: fees, error: feesError } = await supabase
+    .from("fees")
+    .select("*")
+    .eq("user_id", user.id)
+    .eq("student_id", student.id)
+    .order("payment_date", { ascending: false });
+
+  if (feesError) throw feesError;
+
+  return { student, attendance, fees };
 };

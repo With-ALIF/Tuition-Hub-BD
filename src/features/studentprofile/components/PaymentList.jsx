@@ -1,8 +1,8 @@
 import React from "react";
 import { CreditCard } from "lucide-react";
 import { cn } from "../../../lib/utils";
-export const PaymentList = ({ fees }) => (<div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-    <div className="flex items-center gap-3 mb-4">
+export const PaymentList = ({ fees }) => (<div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 h-full flex flex-col">
+    <div className="flex items-center gap-3 mb-4 shrink-0">
       <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
         <CreditCard className="w-4 h-4"/>
       </div>
@@ -12,7 +12,7 @@ export const PaymentList = ({ fees }) => (<div className="bg-white rounded-2xl b
       </div>
     </div>
 
-    <div className="space-y-3">
+    <div className="space-y-3 flex-1 flex flex-col">
       {fees.map((fee, idx) => (<div key={idx} className="flex items-center justify-between p-3.5 rounded-xl bg-white border border-slate-100">
           <div className="flex items-center gap-3">
             <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", fee.status === "paid" ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600")}>
@@ -37,7 +37,7 @@ export const PaymentList = ({ fees }) => (<div className="bg-white rounded-2xl b
           </div>
         </div>))}
 
-      {fees.length === 0 && (<div className="text-center py-8 bg-slate-50/40 rounded-xl border border-dashed border-slate-200">
+      {fees.length === 0 && (<div className="flex-1 flex items-center justify-center text-center py-8 bg-slate-50/40 rounded-xl border border-dashed border-slate-200">
           <p className="text-xs text-slate-400 font-medium">No payment records found.</p>
         </div>)}
     </div>
