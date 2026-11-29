@@ -63,3 +63,24 @@ export const fetchStudentData = async (idOrSlug) => {
 
   return { student, attendance, fees };
 };
+
+export const updateStudentSchedule = async (studentId, classDays, classTime) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("User not authenticated");
+
+  const { data, error } = await supabase
+    .from("tution_students")
+    .update({
+      class_days: classDays || [],
+      class_time: classTime || "10:00",
+    })
+    .eq("id", studentId)
+    .eq("user_id", user.id)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+};

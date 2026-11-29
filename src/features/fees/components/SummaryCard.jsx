@@ -3,7 +3,6 @@ import { CheckCircle2, Receipt } from "lucide-react";
 
 export const SummaryCard = ({ fees }) => {
     const paidFees = fees.filter(f => f.status === 'paid');
-    const dueFees = fees.filter(f => f.status === 'due');
     const totalCollected = paidFees.reduce((acc, f) => acc + Number(f.amount), 0);
 
     return (<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -28,9 +27,6 @@ export const SummaryCard = ({ fees }) => {
         </div>
         <div>
           <p className="text-2xl font-bold text-slate-900 tracking-tight">{fees.length}</p>
-          <p className="text-xs text-slate-500 mt-1">
-            {paidFees.length} paid · {dueFees.length} due
-          </p>
         </div>
       </div>
     </div>);

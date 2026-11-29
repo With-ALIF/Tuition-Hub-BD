@@ -1,6 +1,9 @@
-import { useState, useEffect } from "react";
-import { fetchStudentData } from "../services/studentService";
+import { useState, useEffect, useContext } from "react";
+import { fetchStudentData, updateStudentSchedule } from "../services/studentService";
+import { ToastContext } from "../../../context/ToastContext";
+
 export const useStudentProfile = (id) => {
+    const { showToast } = useContext(ToastContext);
     const [student, setStudent] = useState(null);
     const [attendance, setAttendance] = useState([]);
     const [fees, setFees] = useState([]);
@@ -17,5 +20,22 @@ export const useStudentProfile = (id) => {
             setLoading(false);
         });
     }, [id]);
-    return { student, attendance, fees, loading };
+
+    const updateSchedule = async (classDays, classTime) => {
+        if (!student)
+            return false;
+        try {
+            const updated = await updateStudentSchedule(student.id, classDays, classTime);
+            setStudent(updated);
+            showToast("Class schedule updated!");
+            return true;
+        }
+        catch (err) {
+            console.error("Failed to update schedule:", err);
+            showToast("Failed to update class schedule", "error");
+            return false;
+        }
+    };
+
+    return { student, attendance, fees, loading, updateSchedule };
 };

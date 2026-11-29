@@ -53,12 +53,6 @@ export const FeesTable = ({ fees, onDownloadPDF, onMarkAsPaid, onMarkAsUnpaid, o
                 <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Amount</p>
                 <p className="text-lg font-bold text-slate-900 tracking-tight">৳{Number(fee.amount).toLocaleString()}</p>
               </div>
-              {fee.wallet && (<div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200/70 rounded-lg">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: fee.wallet.color || '#475569' }}/>
-                  <span className="text-[11px] font-semibold text-slate-700">
-                    {fee.wallet.name}
-                  </span>
-                </div>)}
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">

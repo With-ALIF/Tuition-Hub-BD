@@ -1,49 +1,87 @@
 import { loadImage } from "./loadImage";
+
 export const drawStudentInfo = async (doc, student, yPos) => {
-    if (student.photo) {
-        try {
-            const base64Img = await loadImage(student.photo);
-            doc.setDrawColor(226, 232, 240);
-            doc.rect(13.5, yPos - 0.5, 36, 36, 'S');
-            doc.addImage(base64Img, 'JPEG', 14, yPos, 35, 35);
-        }
-        catch (e) {
-            console.error("Could not add student photo to PDF", e);
-            doc.setDrawColor(200, 200, 200);
-            doc.setLineWidth(0.5);
-            doc.rect(14, yPos, 35, 35, 'S');
-            doc.setFontSize(8);
-            doc.text("No Photo", 31.5, yPos + 18.5, { align: 'center' });
-        }
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const cardWidth = pageWidth - 28;
+  const cardHeight = 42;
+
+  // Card container
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(14, yPos, cardWidth, cardHeight, 3, 3, "FD");
+
+  const photoX = 19;
+  const photoY = yPos + 5;
+  const photoSize = 32;
+
+  let hasPhoto = false;
+  if (student.photo) {
+    try {
+      const base64Img = await loadImage(student.photo);
+      doc.addImage(base64Img, "JPEG", photoX, photoY, photoSize, photoSize);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(photoX, photoY, photoSize, photoSize, 2, 2, "S");
+      hasPhoto = true;
+    } catch (e) {
+      console.error("Could not add student photo to PDF", e);
     }
-    else {
-        doc.setDrawColor(241, 245, 249);
-        doc.setFillColor(241, 245, 249);
-        doc.rect(14, yPos, 35, 35, 'FD');
-        doc.setFontSize(8);
-        doc.setTextColor(148, 163, 184);
-        doc.text("No Photo", 31.5, yPos + 18.5, { align: 'center' });
-    }
-    const infoX = 55;
-    doc.setTextColor(0, 0, 0);
-    doc.setFontSize(16);
+  }
+
+  if (!hasPhoto) {
+    doc.setFillColor(224, 231, 255);
+    doc.roundedRect(photoX, photoY, photoSize, photoSize, 2, 2, "F");
+    doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
-    doc.text(student.name, infoX, yPos);
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(100, 100, 100);
-    doc.text(`Roll/ID: #${student.id.slice(0, 8)}`, infoX, yPos + 6);
-    doc.setTextColor(51, 65, 85);
-    doc.setFont("helvetica", "bold");
-    doc.text("Class:", infoX, yPos + 17);
-    doc.text("Subject:", infoX, yPos + 23);
-    doc.text("Join Date:", infoX, yPos + 29);
-    doc.text("Phone:", infoX, yPos + 35);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(0, 0, 0);
-    doc.text(student.class || "N/A", infoX + 25, yPos + 17);
-    doc.text(student.subject || "N/A", infoX + 25, yPos + 23);
-    doc.text(new Date(student.join_date).toLocaleDateString(), infoX + 25, yPos + 29);
-    doc.text(student.phone || "N/A", infoX + 25, yPos + 35);
-    return yPos + 50;
+    doc.setTextColor(79, 70, 229);
+    const initial = String(student.name || "S").trim().charAt(0).toUpperCase();
+    doc.text(initial, photoX + photoSize / 2, photoY + 19, { align: "center" });
+  }
+
+  const infoX = 57;
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
+  doc.text(student.name || "Student", infoX, yPos + 11);
+
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(100, 116, 139);
+  doc.text(`ID: #${String(student.id || "").slice(0, 8)}`, infoX, yPos + 16.5);
+
+  // Two-column metadata
+  const col1LabelX = infoX;
+  const col1ValX = infoX + 20;
+  const col2LabelX = infoX + 74;
+  const col2ValX = infoX + 95;
+
+  const row1Y = yPos + 25.5;
+  const row2Y = yPos + 33;
+
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(71, 85, 105);
+  doc.text("Class:", col1LabelX, row1Y);
+  doc.text("Subject:", col1LabelX, row2Y);
+  doc.text("Joined:", col2LabelX, row1Y);
+  doc.text("Phone:", col2LabelX, row2Y);
+
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(15, 23, 42);
+  doc.text(String(student.class || "N/A"), col1ValX, row1Y);
+  doc.text(String(student.subject || "N/A"), col1ValX, row2Y);
+  doc.text(
+    student.join_date
+      ? new Date(student.join_date).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "N/A",
+    col2ValX,
+    row1Y
+  );
+  doc.text(String(student.phone || "N/A"), col2ValX, row2Y);
+
+  return yPos + cardHeight + 10;
 };
