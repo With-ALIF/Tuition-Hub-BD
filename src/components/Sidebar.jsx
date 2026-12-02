@@ -1,10 +1,10 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Users, CalendarCheck, CreditCard, User as UserIcon, LogOut, LogIn, } from "lucide-react";
 import { cn } from "../lib/utils";
-import { supabase } from "../lib/supabase";
+import { useAuthSession } from "../hooks/useAuthSession";
 import Logo from "./Logo";
 import { motion } from "motion/react";
 export const navItems = [
@@ -15,26 +15,8 @@ export const navItems = [
     { icon: UserIcon, label: "Profile", shortLabel: "Profile", path: "/profile" },
 ];
 export default function Sidebar() {
-    const [user, setUser] = useState(null);
     const pathname = usePathname();
-    const isAuthenticated = !!user;
-    useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setUser(session?.user ?? null);
-        });
-        const { data: { subscription }, } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user ?? null);
-        });
-        return () => subscription.unsubscribe();
-    }, []);
-    const handleSignOut = async () => {
-        try {
-            await supabase.auth.signOut();
-        }
-        catch (error) {
-            console.error("Error signing out:", error);
-        }
-    };
+    const { user, isAuthenticated, handleSignOut } = useAuthSession();
     return (<aside className="w-64 bg-white text-slate-900 h-full flex flex-col border-r border-slate-200">
       <div className="p-6 flex items-center justify-between">
         <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden">

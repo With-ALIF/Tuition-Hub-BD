@@ -29,7 +29,9 @@ export const fetchFees = async (studentsData) => {
             students: student ? {
                 name: student.name,
                 photo: student.photo,
-                join_date: student.join_date
+                join_date: student.join_date,
+                status: student.status,
+                end_date: student.end_date
             } : null
         };
     })

@@ -1,8 +1,8 @@
 import React from "react";
 import { motion } from "motion/react";
 import { Clock, Download } from "lucide-react";
-export const AttendanceProgress = ({ progressPercentage, monthsCompleted, lecturesPerMonth, currentCycleAttendance, totalPresent, onDownload, onDownloadRunning, }) => (<div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 h-full flex flex-col justify-between">
-    <div className="flex items-center justify-between gap-4 mb-4">
+export const AttendanceProgress = ({ progressPercentage, monthsCompleted, lecturesPerMonth, currentCycleAttendance, totalPresent, onDownload, onDownloadRunning, }) => (<div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5 h-full flex flex-col justify-between">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-9 h-9 shrink-0 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
           <Clock className="w-4 h-4"/>
@@ -13,8 +13,8 @@ export const AttendanceProgress = ({ progressPercentage, monthsCompleted, lectur
         </div>
       </div>
 
-      <div className="bg-indigo-50 px-3 py-1.5 rounded-xl text-center shrink-0">
-        <span className="text-[10px] font-medium text-indigo-500 block">Cycle progress</span>
+      <div className="bg-indigo-50 px-3 py-1.5 rounded-xl flex sm:block items-center justify-between sm:text-center shrink-0">
+        <span className="text-[11px] sm:text-[10px] font-medium text-indigo-500 sm:block">Cycle progress</span>
         <p className="text-sm font-bold text-indigo-600 leading-tight">
           {currentCycleAttendance} <span className="text-slate-400 text-xs font-medium">/ {lecturesPerMonth}</span>
         </p>
@@ -38,7 +38,7 @@ export const AttendanceProgress = ({ progressPercentage, monthsCompleted, lectur
       <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
         <motion.div initial={{ width: 0 }} animate={{ width: `${progressPercentage}%` }} className="h-full bg-indigo-600 rounded-full"/>
       </div>
-      <div className="flex justify-between mt-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-2">
         <p className="text-xs text-slate-500 font-medium">{monthsCompleted} months completed</p>
         <p className="text-xs text-indigo-600 font-medium">
           {lecturesPerMonth - currentCycleAttendance} more to next month

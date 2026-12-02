@@ -11,6 +11,7 @@ export const useFees = () => {
     const [editingFeeId, setEditingFeeId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
+    const [activeTab, setActiveTab] = useState("active");
     const [sortConfig, setSortConfig] = useState(null);
     const [newPayment, setNewPayment] = useState({
         student_id: "",
@@ -85,8 +86,22 @@ export const useFees = () => {
         }
         setSortConfig({ key, direction });
     };
+    const activeCount = React.useMemo(
+        () => fees.filter(fee => fee.students?.status !== "finished").length,
+        [fees]
+    );
+    const archivedCount = React.useMemo(
+        () => fees.filter(fee => fee.students?.status === "finished").length,
+        [fees]
+    );
+    const tabFees = React.useMemo(
+        () => fees.filter(fee => activeTab === "archive"
+            ? fee.students?.status === "finished"
+            : fee.students?.status !== "finished"),
+        [fees, activeTab]
+    );
     const filteredAndSortedFees = React.useMemo(() => {
-        let result = [...fees];
+        let result = [...tabFees];
         if (searchTerm.trim() !== "") {
             const term = searchTerm.toLowerCase();
             result = result.filter(fee => {
@@ -118,7 +133,7 @@ export const useFees = () => {
             });
         }
         return result;
-    }, [fees, sortConfig, searchTerm]);
+    }, [tabFees, sortConfig, searchTerm]);
     const handleAddPayment = async (e) => {
         e.preventDefault();
         try {
@@ -198,6 +213,10 @@ export const useFees = () => {
     };
     return {
         fees: filteredAndSortedFees,
+        activeTab,
+        setActiveTab,
+        activeCount,
+        archivedCount,
         sortConfig,
         requestSort,
         searchTerm,

@@ -78,13 +78,13 @@ export const ProfileRoutine = ({ routines, student, studentClass, onUpdateSchedu
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3">
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
           <div className="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-xs shrink-0">
             <Calendar className="w-4 h-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-bold text-slate-900">Class schedule</h3>
             <p className="text-xs text-slate-400">
               Per-day lectures · syncs automatically to Dashboard &amp; Attendance
@@ -96,7 +96,7 @@ export const ProfileRoutine = ({ routines, student, studentClass, onUpdateSchedu
           <button
             type="button"
             onClick={() => setIsEditing(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors cursor-pointer shrink-0"
           >
             <Edit2 className="w-3.5 h-3.5" />
             <span>Manage Schedule</span>
