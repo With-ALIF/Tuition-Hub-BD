@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
-export const TELEGRAM_BOT_TOKEN = (process.env.VITE_TELEGRAM_BOT_TOKEN ||
+export const TELEGRAM_BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN ||
+    process.env.VITE_TELEGRAM_BOT_TOKEN ||
     process.env.NEXT_PUBLIC_TELEGRAM_BOT_TOKEN ||
     "").trim();
 export const getTutorSettings = async () => {

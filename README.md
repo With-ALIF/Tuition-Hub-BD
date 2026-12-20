@@ -2,6 +2,17 @@
 
 Tuition BD is a smart tuition management web application built with **Next.js (App Router)**, **JavaScript (JSX)**, **Tailwind CSS**, and **Supabase**. It streamlines tracking students, daily attendance, class routines, tuition fees, and real-time Telegram notifications.
 
+## UI Previews
+
+### Dashboard Overview
+![Dashboard UI](assets/dashboard.svg)
+
+### Student Profile
+![Student Profile UI](assets/student-profile.svg)
+
+### Attendance Management
+![Attendance UI](assets/attendance.svg)
+
 ## Features
 
 - **Dashboard Overview:** Live summary of total students, monthly income, due fees, today's/tomorrow's class routines, and recent attendance activity.
@@ -23,6 +34,7 @@ Tuition BD is a smart tuition management web application built with **Next.js (A
 
 ```yaml
 Tuition-Hub-BD/
+├── assets/                 # UI preview SVG snapshots (dashboard, student-profile, attendance)
 ├── public/                 # Static icons, manifest.json, og-image, robots, sitemap
 ├── src/
 │   ├── app/                # Next.js App Router pages, layouts, and metadata icons

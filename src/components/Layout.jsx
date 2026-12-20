@@ -6,6 +6,7 @@ import { LogOut, LogIn } from "lucide-react";
 import Sidebar, { navItems } from "./Sidebar";
 import Logo from "./Logo";
 import SyncStatus from "./SyncStatus";
+import MissingClassNotifier from "./MissingClassNotifier";
 import { cn } from "../lib/utils";
 import { useAuthSession } from "../hooks/useAuthSession";
 export default function Layout({ children }) {
@@ -13,6 +14,7 @@ export default function Layout({ children }) {
     const { isAuthenticated, handleSignOut } = useAuthSession();
     return (<div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
       <SyncStatus />
+      <MissingClassNotifier />
 
       <header className="md:hidden bg-white text-slate-900 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xs border-b border-slate-100">
         <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden">

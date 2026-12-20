@@ -1,6 +1,69 @@
-import { dispatchNotification } from "./dispatcher";
+import { dispatchNotification, sendTelegramMessage } from "./dispatcher";
+import { getTutorSettings } from "./settings";
+import { buildRoutinesFromStudents } from "../studentRoutines";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://tuition.mnr.bd").replace(/\/+$/, "");
+
+const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+export const getBstDateInfo = (now = new Date()) => {
+    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const bst = new Date(utcMs + (3600000 * 6));
+    const year = bst.getFullYear();
+    const month = String(bst.getMonth() + 1).padStart(2, "0");
+    const day = String(bst.getDate()).padStart(2, "0");
+    return {
+        bst,
+        dateStr: `${year}-${month}-${day}`,
+        dayName: DAYS_OF_WEEK[bst.getDay()],
+        hours: bst.getHours(),
+        minutes: bst.getMinutes()
+    };
+};
+
+export const findMissingTodayClasses = (studentsList = [], attendanceRecords = [], dateStr, dayName) => {
+    const activeStudents = studentsList.filter(s => s && s.status !== "finished");
+    const routines = buildRoutinesFromStudents(activeStudents);
+    const todayRoutines = routines
+        .filter(r => r.day.toLowerCase() === String(dayName || "").toLowerCase())
+        .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+    const missing = [];
+    for (const r of todayRoutines) {
+        const student = r.student_id
+            ? activeStudents.find(s => s.id === r.student_id)
+            : null;
+        const batchStudents = r.student_id
+            ? (student ? [student] : [])
+            : activeStudents.filter(s => s.class === r.className || s.name === r.className);
+
+        const joinedStudents = batchStudents.filter(s => {
+            const joinDateOnly = s.join_date ? String(s.join_date).split("T")[0] : "";
+            return !joinDateOnly || joinDateOnly <= dateStr;
+        });
+
+        if (joinedStudents.length === 0) continue;
+
+        const hasAttendance = joinedStudents.some(s =>
+            attendanceRecords.some(rec =>
+                rec.student_id === s.id &&
+                rec.date === dateStr &&
+                (!r.startTime || !rec.shift || rec.shift === r.startTime || String(rec.shift).startsWith("CaughtUp_"))
+            )
+        );
+
+        if (!hasAttendance) {
+            missing.push({
+                studentId: student?.id || joinedStudents[0].id,
+                studentName: student?.name || joinedStudents.map(s => s.name).join(", "),
+                className: r.className,
+                subject: r.subject || "Class",
+                startTime: r.startTime
+            });
+        }
+    }
+    return missing;
+};
 
 const escapeHtml = (value) =>
     String(value ?? "")
@@ -80,4 +143,53 @@ export const notifyAttendance = async (params) => {
         cycleMsg += `A new class cycle has started and its fee record was created automatically.`;
         await dispatchNotification(studentTelegramChatId, cycleMsg, options);
     }
+};
+
+export const notifyMissingAttendance = async ({ chatId, date, missingClasses = [] }) => {
+    if (!Array.isArray(missingClasses) || missingClasses.length === 0)
+        return false;
+
+    let targetChatId = chatId ? String(chatId).trim() : "";
+    if (!targetChatId) {
+        const tutorSettings = await getTutorSettings();
+        targetChatId = tutorSettings?.telegram_chat_id?.trim() || "";
+    }
+    if (!targetChatId)
+        return false;
+
+    let formattedDate = date;
+    try {
+        const d = new Date(`${date}T00:00:00`);
+        if (!isNaN(d.getTime())) {
+            formattedDate = d.toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+        }
+    }
+    catch (e) { }
+
+    let msg = `⚠️ <b>Missing Class? Attendance Not Taken</b>\n\n`;
+    msg += `<b>Date:</b> ${escapeHtml(formattedDate)} (11:59 PM BST)\n`;
+    msg += `<b>Unmarked Classes (${missingClasses.length}):</b>\n\n`;
+
+    missingClasses.forEach((cls, idx) => {
+        const name = escapeHtml(cls.studentName || cls.className || "Student");
+        const subject = escapeHtml(cls.subject || "Class");
+        const time = cls.startTime ? ` at ${escapeHtml(cls.startTime)}` : "";
+        msg += `${idx + 1}. <b>${name}</b> — ${subject}${time}\n`;
+    });
+
+    msg += `\nIt is 11:59 PM BST and attendance has not been taken for the scheduled class(es) above. Is this a missing class, or did you forget to mark attendance?`;
+
+    const options = {
+        replyMarkup: {
+            inline_keyboard: [
+                [{ text: "Mark Attendance Now", url: `${SITE_URL}/attendance` }]
+            ]
+        }
+    };
+
+    return await sendTelegramMessage(targetChatId, msg, options);
 };
