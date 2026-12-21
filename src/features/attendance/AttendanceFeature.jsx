@@ -11,7 +11,7 @@ import { CalendarView } from "./components/calendar/CalendarView";
 export const AttendanceFeature = () => {
   const page = useAttendancePage();
   const { students, loading: studentsLoading } = useStudents();
-  const activeStudents = students.filter((s) => s.status !== "finished");
+  const activeStudents = students.filter((s) => s.status !== "finished" && s.status !== "vacation");
   const { history: studentHistory, loading: fetchingHistory } =
     useAttendanceHistory(page.selectedStudentId, page.activeTab);
   const { history: allHistory, loading: allHistoryLoading } =

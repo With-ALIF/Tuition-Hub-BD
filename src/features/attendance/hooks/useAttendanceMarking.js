@@ -28,7 +28,7 @@ export const useAttendanceMarking = (date) => {
                 fetchStudents(),
                 fetchDailyAttendance(date)
             ]);
-            const activeStudentsList = studentsData.filter(s => s.status !== 'finished');
+            const activeStudentsList = studentsData.filter(s => s.status !== 'finished' && s.status !== 'vacation');
             setAllStudents(activeStudentsList);
             setRecords(attendanceData);
             setInitialRecords(attendanceData);
@@ -68,7 +68,7 @@ export const useAttendanceMarking = (date) => {
         const sessionList = activeRoutines
             .filter(r => {
             if (r.student_id) {
-                return allStudents.some(s => s.id === r.student_id && s.status !== 'finished');
+                return allStudents.some(s => s.id === r.student_id && s.status !== 'finished' && s.status !== 'vacation');
             }
             return allStudents.some(s => s.class === r.className || s.name === r.className);
         })

@@ -22,9 +22,8 @@ export const UpcomingClasses = () => {
         Object.keys(records).forEach((key) => {
           const [studentId, time] = key.split("_");
           const student = students.find((s) => s.id === studentId);
-          if (student && (student.class || student.batch)) {
-            const className = student.class || student.batch;
-            taken.add(`${className}_${time}`);
+          if (student && student.class) {
+            taken.add(`${student.class}_${time}`);
           }
         });
         setTakenSessions(taken);
@@ -51,7 +50,7 @@ export const UpcomingClasses = () => {
   const currentClasses = activeTab === "today" ? todayClasses : tomorrowClasses;
 
   const getStudentsByClass = (className) => {
-    return students.filter((s) => s.class === className && s.status !== "finished");
+    return students.filter((s) => s.class === className && s.status !== "finished" && s.status !== "vacation");
   };
 
   if (loading) {

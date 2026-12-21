@@ -16,24 +16,34 @@ export const usePendingClasses = () => {
             const todayDateStr = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
             const allDateStrings = Array.from(new Set([...pastDatesList.map(item => item.date), todayDateStr]));
             let attendanceRecords = [];
-            if (allDateStrings.length > 0) {
-                const { data, error } = await supabase
-                    .from("tution_attendance")
-                    .select("*")
+            let vacationRecords = [];
+            const [attRes, vacRes] = await Promise.all([
+                allDateStrings.length > 0
+                    ? supabase
+                        .from("tution_attendance")
+                        .select("*")
+                        .eq("user_id", user.id)
+                        .in("date", allDateStrings)
+                    : Promise.resolve({ data: [], error: null }),
+                supabase
+                    .from("student_vacations")
+                    .select("student_id, start_date, end_date")
                     .eq("user_id", user.id)
-                    .in("date", allDateStrings);
-                if (error)
-                    throw error;
-                attendanceRecords = data || [];
+            ]);
+            if (attRes.error)
+                throw attRes.error;
+            attendanceRecords = attRes.data || [];
+            if (!vacRes.error) {
+                vacationRecords = vacRes.data || [];
             }
             const sortedPastDatesList = [...pastDatesList].sort((a, b) => a.date.localeCompare(b.date));
             const pending = [];
             const caughtUp = [];
             for (const r of routinesList) {
-                const student = r.student_id ? studentsList.find(s => s.id === r.student_id && s.status !== 'finished') : null;
+                const student = r.student_id ? studentsList.find(s => s.id === r.student_id && s.status !== 'finished' && s.status !== 'vacation') : null;
                 const batchStudents = r.student_id
                     ? (student ? [student] : [])
-                    : studentsList.filter(s => (s.class === r.className || s.name === r.className) && s.status !== 'finished');
+                    : studentsList.filter(s => (s.class === r.className || s.name === r.className) && s.status !== 'finished' && s.status !== 'vacation');
                 if (batchStudents.length === 0)
                     continue;
                 const studentIds = batchStudents.map(s => s.id);
@@ -48,10 +58,20 @@ export const usePendingClasses = () => {
                         }
                     }
                 }
+                const isDateInVacation = (s, checkDate) => {
+                    return vacationRecords.some((v) =>
+                        v.student_id === s.id &&
+                        checkDate >= v.start_date &&
+                        (!v.end_date || checkDate < v.end_date)
+                    );
+                };
+
                 const scheduledSlots = [];
                 for (const item of sortedPastDatesList) {
                     if (r.day === item.dayName) {
                         const joinedStudents = batchStudents.filter(s => {
+                            if (isDateInVacation(s, item.date))
+                                return false;
                             const joinDateOnly = s.join_date ? s.join_date.split('T')[0] : "";
                             if (!joinDateOnly)
                                 return true;

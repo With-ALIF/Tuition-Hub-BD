@@ -12,6 +12,7 @@ import { cn, toStudentSlug } from "../../../lib/utils";
 
 export const StudentCard = ({ student, onEdit, onDelete }) => {
   const isFinished = student.status === "finished";
+  const isOnVacation = student.status === "vacation";
   const profileUrl = `/students/${toStudentSlug(student.name) || student.id}`;
 
   return (
@@ -44,10 +45,12 @@ export const StudentCard = ({ student, onEdit, onDelete }) => {
                   "px-2 py-0.5 rounded-full text-[11px] font-semibold",
                   isFinished
                     ? "bg-amber-50 text-amber-700 border border-amber-200/70"
-                    : "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
+                    : isOnVacation
+                      ? "bg-sky-50 text-sky-700 border border-sky-200/70"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
                 )}
               >
-                {isFinished ? "Finished" : "Active"}
+                {isFinished ? "Finished" : isOnVacation ? "On Vacation" : "Active"}
               </span>
               <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
@@ -70,7 +73,7 @@ export const StudentCard = ({ student, onEdit, onDelete }) => {
           <div>
             <p className="text-xs font-bold text-slate-900 leading-snug break-words">{student.class}</p>
             <p className="text-[11px] text-slate-500 leading-snug break-words mt-0.5">
-              {student.subject || (student.batch && student.batch !== student.class ? student.batch : "General")}
+              {student.subject || "General"}
             </p>
           </div>
         </div>

@@ -84,3 +84,44 @@ export const updateStudentSchedule = async (studentId, classDays, classTime) => 
   if (error) throw error;
   return data;
 };
+
+export const updateStudentVacation = async (studentId, isOnVacation, { dateStr } = {}) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("User not authenticated");
+
+  const { data, error } = await supabase
+    .from("tution_students")
+    .update({
+      status: isOnVacation ? "vacation" : "active",
+    })
+    .eq("id", studentId)
+    .eq("user_id", user.id)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+
+  if (isOnVacation) {
+    const { error: vacInsertError } = await supabase
+      .from("student_vacations")
+      .insert({
+        user_id: user.id,
+        student_id: studentId,
+        start_date: dateStr,
+        end_date: null,
+      });
+    if (vacInsertError) throw vacInsertError;
+  } else {
+    const { error: vacUpdateError } = await supabase
+      .from("student_vacations")
+      .update({ end_date: dateStr })
+      .eq("student_id", studentId)
+      .eq("user_id", user.id)
+      .is("end_date", null);
+    if (vacUpdateError) throw vacUpdateError;
+  }
+
+  return data;
+};

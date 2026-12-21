@@ -14,7 +14,7 @@ import { buildRoutinesFromStudents } from "../../utils/studentRoutines";
 export default function StudentProfile() {
     const params = useParams();
     const id = typeof params?.id === "string" ? params.id : params?.id?.[0];
-    const { student, attendance, fees, loading, updateSchedule } = useStudentProfile(id);
+    const { student, attendance, fees, loading, updateSchedule, toggleVacation, togglingVacation } = useStudentProfile(id);
     const { downloadPDF, downloadAttendancePDF, downloadRunningMonthReportPDF } = usePDF();
     const routines = React.useMemo(() => (student ? buildRoutinesFromStudents([student]) : []), [student]);
     if (loading)
@@ -24,7 +24,7 @@ export default function StudentProfile() {
     const presentsOnly = attendance.filter(a => a.status === 'present' || a.status === 'caught_up');
     const stats = calculateStats(presentsOnly, student);
     return (<div className="space-y-4">
-      <ProfileHeader student={student} stats={stats} fees={fees} onDownloadFull={() => downloadPDF(student, presentsOnly, fees)}/>
+      <ProfileHeader student={student} stats={stats} fees={fees} onDownloadFull={() => downloadPDF(student, presentsOnly, fees)} onToggleVacation={toggleVacation} togglingVacation={togglingVacation}/>
       <div className="space-y-4">
         <ProfileCard student={student}/>
         

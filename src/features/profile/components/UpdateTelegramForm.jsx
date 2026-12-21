@@ -63,9 +63,10 @@ Your Telegram account is now linked and ready to receive real-time alerts.
 <b>Status:</b> Active
 <b>Enabled Alerts:</b>
 • Daily class attendance updates
+• Missing class reminders (11:59 PM BST)
+• Student vacation mode alerts
 • Student admission confirmations
 • Tuition fee payments &amp; receipts
-• Expense tracking summaries
 
 <i>This is an automated verification message from Tuition BD.</i>
 `.trim();

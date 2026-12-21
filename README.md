@@ -13,6 +13,9 @@ Tuition BD is a smart tuition management web application built with **Next.js (A
 ### Attendance Management
 ![Attendance UI](assets/attendance.svg)
 
+### Telegram Notification System
+![Telegram Notification System](assets/notifications.svg)
+
 ## Features
 
 - **Dashboard Overview:** Live summary of total students, monthly income, due fees, today's/tomorrow's class routines, and recent attendance activity.

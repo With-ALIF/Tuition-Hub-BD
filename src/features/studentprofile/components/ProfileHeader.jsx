@@ -1,14 +1,16 @@
 import React from "react";
 import Link from "next/link";
-import { ChevronLeft, Download, MessageCircle } from "lucide-react";
+import { ChevronLeft, Download, MessageCircle, Palmtree, Play } from "lucide-react";
 import {
   buildStudentAttendanceWhatsAppUrl,
   buildStudentPaymentWhatsAppUrl,
 } from "../utils/whatsappMessage";
 
-export const ProfileHeader = ({ student, stats, fees, onDownloadFull }) => {
+export const ProfileHeader = ({ student, stats, fees, onDownloadFull, onToggleVacation, togglingVacation }) => {
   const attendanceUrl = buildStudentAttendanceWhatsAppUrl(student, stats);
   const paymentUrl = buildStudentPaymentWhatsAppUrl(student, fees);
+  const isOnVacation = student.status === "vacation";
+  const isFinished = student.status === "finished";
 
   return (
     <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -72,6 +74,32 @@ export const ProfileHeader = ({ student, stats, fees, onDownloadFull }) => {
           >
             <MessageCircle className="w-3.5 h-3.5 shrink-0" />
             <span>Send Payment</span>
+          </button>
+        )}
+
+        {!isFinished && onToggleVacation && (
+          <button
+            type="button"
+            onClick={onToggleVacation}
+            disabled={togglingVacation}
+            className={`w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-sm active:scale-95 whitespace-nowrap cursor-pointer disabled:opacity-60 ${
+              isOnVacation
+                ? "bg-amber-500 hover:bg-amber-600 text-white"
+                : "bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200"
+            }`}
+          >
+            {isOnVacation ? (
+              <Play className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <Palmtree className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span>
+              {togglingVacation
+                ? "Updating..."
+                : isOnVacation
+                  ? "Vacation Off (Resume)"
+                  : "Vacation On"}
+            </span>
           </button>
         )}
 

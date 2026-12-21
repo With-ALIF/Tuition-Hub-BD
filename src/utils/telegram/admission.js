@@ -1,7 +1,7 @@
 import { sendTelegramMessage } from "./dispatcher";
 import { getTutorSettings } from "./settings";
 export const notifyStudentAdmission = async (params) => {
-    const { name, class: className, batch, monthly_fee, join_date, phone, subject } = params;
+    const { name, class: className, monthly_fee, join_date, phone, subject } = params;
     let formattedDate = join_date;
     try {
         const d = new Date(join_date);
@@ -18,9 +18,6 @@ export const notifyStudentAdmission = async (params) => {
     let msg = `<b>Student Admission Confirmation</b>\n\n`;
     msg += `<b>Student Name</b>   : ${name}\n`;
     msg += `<b>Class</b>          : ${className}\n`;
-    if (batch) {
-        msg += `<b>Batch</b>          : ${batch}\n`;
-    }
     if (subject) {
         msg += `<b>Subject</b>        : ${subject}\n`;
     }

@@ -1,6 +1,7 @@
 import { dispatchNotification, sendTelegramMessage } from "./dispatcher";
 import { getTutorSettings } from "./settings";
 import { buildRoutinesFromStudents } from "../studentRoutines";
+import { toStudentSlug } from "../../lib/utils";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://tuition.mnr.bd").replace(/\/+$/, "");
 
@@ -22,7 +23,7 @@ export const getBstDateInfo = (now = new Date()) => {
 };
 
 export const findMissingTodayClasses = (studentsList = [], attendanceRecords = [], dateStr, dayName) => {
-    const activeStudents = studentsList.filter(s => s && s.status !== "finished");
+    const activeStudents = studentsList.filter(s => s && s.status !== "finished" && s.status !== "vacation");
     const routines = buildRoutinesFromStudents(activeStudents);
     const todayRoutines = routines
         .filter(r => r.day.toLowerCase() === String(dayName || "").toLowerCase())
@@ -110,8 +111,9 @@ export const notifyAttendance = async (params) => {
 
     const safeName = escapeHtml(studentName);
     const safeSession = escapeHtml(sessionName);
-    const profileUrl = studentId
-        ? `${SITE_URL}/students/${encodeURIComponent(studentId)}`
+    const studentPath = toStudentSlug(studentName) || (studentId ? encodeURIComponent(studentId) : "");
+    const profileUrl = studentPath
+        ? `${SITE_URL}/students/${studentPath}`
         : `${SITE_URL}/students`;
 
     let msg = `<b>Attendance Update</b>\n\n`;
@@ -192,4 +194,34 @@ export const notifyMissingAttendance = async ({ chatId, date, missingClasses = [
     };
 
     return await sendTelegramMessage(targetChatId, msg, options);
+};
+
+export const notifyStudentVacation = async ({ studentId, studentName, studentTelegramChatId, isOnVacation }) => {
+    const safeName = escapeHtml(studentName);
+    const studentPath = toStudentSlug(studentName) || (studentId ? encodeURIComponent(studentId) : "");
+    const profileUrl = studentPath
+        ? `${SITE_URL}/students/${studentPath}`
+        : `${SITE_URL}/students`;
+
+    let msg = isOnVacation
+        ? `🌴 <b>Vacation Mode Activated</b>\n\n` +
+          `<b>Enjoy Your Vacation, ${safeName}!</b> 🌴\n\n` +
+          `<b>Student:</b> ${safeName}\n` +
+          `<b>Vacation Status:</b> On Vacation\n\n` +
+          `Attendance tracking and class absence notifications have been temporarily paused. They will automatically resume once Vacation Mode is deactivated.`
+        : `📚 <b>Vacation Mode Deactivated</b>\n\n` +
+          `<b>Welcome Back, ${safeName}!</b>\n\n` +
+          `<b>Student:</b> ${safeName}\n` +
+          `<b>Vacation Status:</b> Active\n\n` +
+          `Attendance tracking and class absence notifications have automatically resumed.`;
+
+    const options = {
+        replyMarkup: {
+            inline_keyboard: [
+                [{ text: "View Student Profile", url: profileUrl }]
+            ]
+        }
+    };
+
+    await dispatchNotification(studentTelegramChatId, msg, options);
 };

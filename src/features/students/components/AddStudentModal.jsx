@@ -17,7 +17,6 @@ const INITIAL_STATE = {
   class_time: "10:00",
   join_date: new Date().toISOString().split("T")[0],
   photo: "",
-  batch: "",
   telegram_chat_id: "",
 };
 

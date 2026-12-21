@@ -3,12 +3,15 @@ import { Phone, MapPin, Calendar, CreditCard } from "lucide-react";
 import { cn } from "../../../lib/utils";
 export const ProfileCard = ({ student }) => {
     const isFinished = student.status === "finished";
+    const isOnVacation = student.status === "vacation";
     return (<div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       <div className={cn("h-28 relative overflow-hidden transition-colors duration-500", isFinished
             ? "bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500"
-            : "bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-500")}>
+            : isOnVacation
+                ? "bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-500"
+                : "bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-500")}>
         <div className="absolute right-4 bottom-3 w-7 h-7 rounded-full bg-white/95 shadow-sm flex items-center justify-center">
-          <span className={cn("w-2.5 h-2.5 rounded-full", isFinished ? "bg-orange-500" : "bg-emerald-500")}/>
+          <span className={cn("w-2.5 h-2.5 rounded-full", isFinished ? "bg-orange-500" : isOnVacation ? "bg-sky-500" : "bg-emerald-500")}/>
         </div>
       </div>
 
@@ -31,8 +34,10 @@ export const ProfileCard = ({ student }) => {
           </span>
           <span className={cn("px-2.5 py-0.5 rounded-full text-xs font-medium", isFinished
             ? "bg-amber-50 text-amber-700 border border-amber-200/80"
-            : "bg-emerald-50 text-emerald-700 border border-emerald-200/80")}>
-            {isFinished ? "Finished" : "Active"}
+            : isOnVacation
+                ? "bg-sky-50 text-sky-700 border border-sky-200/80"
+                : "bg-emerald-50 text-emerald-700 border border-emerald-200/80")}>
+            {isFinished ? "Finished" : isOnVacation ? "On Vacation" : "Active"}
           </span>
         </div>
 

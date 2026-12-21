@@ -23,7 +23,6 @@ export const StudentRow = ({ student, onEdit, onDelete }) => {
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-bold text-slate-700">{student.class}</span>
-            {student.batch && student.batch !== student.class && <span className="text-[10px] text-indigo-600 font-bold uppercase tracking-tight">{student.batch}</span>}
           </div>
         </div>
       </td>

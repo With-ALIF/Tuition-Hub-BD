@@ -101,9 +101,9 @@ const computeEndTime = (startTime) => {
 export const buildRoutinesFromStudents = (students = []) => {
   const result = [];
   for (const student of students) {
-    if (!student || student.status === "finished") continue;
+    if (!student || student.status === "finished" || student.status === "vacation") continue;
     const schedule = parseScheduleByDay(student.class_days, student.class_time);
-    const className = student.class || student.batch || student.name || "";
+    const className = student.class || student.name || "";
 
     for (const shortDay of DAYS_SHORT) {
       const fullDay = SHORT_TO_FULL[shortDay.toLowerCase()];
